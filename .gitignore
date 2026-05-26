@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Logs/temp
+*.log
+coverage/
+tmp/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
