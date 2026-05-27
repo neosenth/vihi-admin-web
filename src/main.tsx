@@ -5,9 +5,11 @@ import {
   BarChart3,
   FileVideo,
   IdCard,
+  KeyRound,
   LogOut,
   Search,
   Shield,
+  UserPlus,
   UserCog,
   Users,
   Workflow,
@@ -50,6 +52,10 @@ function App() {
 
   if (auth.status !== 'authenticated') {
     return <Login auth={auth} setAuth={setAuth} />;
+  }
+
+  if (auth.staff.passwordResetRequired) {
+    return <RequiredPasswordChange auth={auth} setAuth={setAuth} />;
   }
 
   const nav = [
@@ -198,6 +204,47 @@ function Login({ auth, setAuth }: { auth: AuthState; setAuth: (state: AuthState)
         ) : (
           <button type="button" onClick={() => setAuth({ status: 'anonymous' })}>Start again</button>
         )}
+        {error && <p className="error">{error}</p>}
+      </form>
+    </div>
+  );
+}
+
+function RequiredPasswordChange({ auth, setAuth }: { auth: Extract<AuthState, { status: 'authenticated' }>; setAuth: (state: AuthState) => void }) {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+    try {
+      const res = await rpc<{ currentPassword: string; newPassword: string }, { staff: Staff }>(
+        '/admin.v1.AdminSessionService/ChangeOwnPassword',
+        { currentPassword, newPassword },
+        { token: auth.token },
+      );
+      setAuth({ ...auth, staff: res.staff });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Password change failed');
+    }
+  }
+
+  return (
+    <div className="loginPage">
+      <form className="loginPanel" onSubmit={submit}>
+        <div className="loginMark"><KeyRound size={34} /></div>
+        <h1>Set a new password</h1>
+        <p className="hint">Create a permanent password before using ViHi Console.</p>
+        <label>Temporary password<input value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} type="password" autoComplete="current-password" /></label>
+        <label>New password<input value={newPassword} onChange={(e) => setNewPassword(e.target.value)} type="password" autoComplete="new-password" /></label>
+        <label>Confirm password<input value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} type="password" autoComplete="new-password" /></label>
+        <button type="submit">Update password</button>
         {error && <p className="error">{error}</p>}
       </form>
     </div>
@@ -353,24 +400,123 @@ function VerificationPanel({ token }: { token: string }) {
 }
 
 function StaffPanel({ token }: { token: string }) {
+  const [email, setEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [role, setRole] = useState('ADMIN_ROLE_SUPPORT');
+  const [temporaryPassword, setTemporaryPassword] = useState('');
   const { data, error, reload } = useRpc<{ staff: Staff[] }>('/admin.v1.AdminStaffService/ListStaff', { pagination: pagination(1, 25) }, token);
+
+  async function createStaff(event: FormEvent) {
+    event.preventDefault();
+    setTemporaryPassword('');
+    const res = await rpc<{ email: string; displayName: string; role: string; reason: { reasonCode: string; reason: string } }, { staff: Staff; temporaryPassword: string }>(
+      '/admin.v1.AdminStaffService/CreateStaffAccount',
+      {
+        email,
+        displayName,
+        role,
+        reason: { reasonCode: 'staff_admin', reason: 'staff account created from console' },
+      },
+      { token },
+    );
+    setEmail('');
+    setDisplayName('');
+    setTemporaryPassword(res.temporaryPassword);
+    reload();
+  }
+
+  async function resetPassword(row: Staff) {
+    if (!window.confirm(`Reset password for ${row.email}?`)) return;
+    const res = await rpc<{ staffMemberId: string; reason: { reasonCode: string; reason: string } }, { staff: Staff; temporaryPassword: string }>(
+      '/admin.v1.AdminStaffService/ResetStaffPassword',
+      { staffMemberId: row.id, reason: { reasonCode: 'staff_admin', reason: 'staff password reset from console' } },
+      { token },
+    );
+    window.alert(`Temporary password for ${res.staff.email}:\n\n${res.temporaryPassword}`);
+    reload();
+  }
+
+  async function resetTotp(row: Staff) {
+    if (!window.confirm(`Reset authenticator setup for ${row.email}?`)) return;
+    await rpc(
+      '/admin.v1.AdminStaffService/ResetStaffTotp',
+      { staffMemberId: row.id, reason: { reasonCode: 'staff_admin', reason: 'staff authenticator reset from console' } },
+      { token },
+    );
+    reload();
+  }
+
+  async function changeRole(row: Staff) {
+    const next = window.prompt('Role', row.role);
+    if (!next || next === row.role) return;
+    await rpc(
+      '/admin.v1.AdminStaffService/UpdateStaffRole',
+      { staffMemberId: row.id, role: next, reason: { reasonCode: 'staff_admin', reason: 'staff role changed from console' } },
+      { token },
+    );
+    reload();
+  }
+
+  async function changeStatus(row: Staff, action: 'SuspendStaff' | 'RevokeStaffAccess') {
+    const reason = window.prompt(action === 'SuspendStaff' ? 'Suspension reason' : 'Revocation reason') || '';
+    if (!reason.trim()) return;
+    await rpc(
+      `/admin.v1.AdminStaffService/${action}`,
+      { staffMemberId: row.id, reason: { reasonCode: 'staff_admin', reason } },
+      { token },
+    );
+    reload();
+  }
+
   return (
     <section>
       <Toolbar title="Staff" onRefresh={reload} />
       {error && <ErrorLine error={error} />}
-      <DataTable headers={['Staff', 'Role', 'Status', 'Last login']}>
+      <form className="inlineForm" onSubmit={createStaff}>
+        <UserPlus size={18} />
+        <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="work email" type="email" required />
+        <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="display name" required />
+        <select value={role} onChange={(event) => setRole(event.target.value)}>
+          {staffRoles.map((item) => <option key={item} value={item}>{cleanEnum(item)}</option>)}
+        </select>
+        <button type="submit">Create</button>
+      </form>
+      {temporaryPassword && <div className="secretBox"><strong>Temporary password</strong><code>{temporaryPassword}</code></div>}
+      <DataTable headers={['Staff', 'Role', 'Status', 'Last login', '']}>
         {(data?.staff || []).map((row) => (
           <tr key={row.id}>
-            <td><strong>{row.displayName || row.email}</strong><span>{row.email}</span></td>
+            <td><strong>{row.displayName || row.email}</strong><span>{row.email}{row.linkedUserId ? ` / linked ${row.linkedUserId}` : ''}</span></td>
             <td>{cleanEnum(row.role)}</td>
-            <td>{cleanEnum(row.status)}</td>
+            <td>{row.role === 'ADMIN_ROLE_OWNER' ? 'CLI managed' : row.passwordResetRequired ? 'password reset required' : cleanEnum(row.status)}</td>
             <td>{date(row.lastAdminLoginAt || 0)}</td>
+            <td className="actions">
+              {row.role === 'ADMIN_ROLE_OWNER' ? (
+                <span>owner</span>
+              ) : (
+                <>
+                  <button onClick={() => changeRole(row)}>Role</button>
+                  <button onClick={() => resetPassword(row)}>Password</button>
+                  <button onClick={() => resetTotp(row)}>TOTP</button>
+                  <button onClick={() => changeStatus(row, 'SuspendStaff')}>Suspend</button>
+                  <button className="danger" onClick={() => changeStatus(row, 'RevokeStaffAccess')}>Revoke</button>
+                </>
+              )}
+            </td>
           </tr>
         ))}
       </DataTable>
     </section>
   );
 }
+
+const staffRoles = [
+  'ADMIN_ROLE_SUPER_ADMIN',
+  'ADMIN_ROLE_ADMIN',
+  'ADMIN_ROLE_MODERATOR',
+  'ADMIN_ROLE_VERIFICATION_REVIEWER',
+  'ADMIN_ROLE_SUPPORT',
+  'ADMIN_ROLE_ANALYST',
+];
 
 function useRpc<T>(procedure: string, body: object, token: string) {
   const [data, setData] = useState<T | null>(null);

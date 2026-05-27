@@ -2,18 +2,21 @@ const API_BASE = (import.meta.env.VITE_ADMIN_API_BASE_URL || '').replace(/\/$/, 
 
 export type Staff = {
   id: string;
-  userId: string;
+  userId?: string;
+  linkedUserId?: string;
   email: string;
   displayName: string;
   role: string;
   status: string;
+  passwordResetRequired?: boolean;
+  lockedUntil?: number;
   lastAdminLoginAt?: number;
 };
 
 export type AdminSession = {
   id: string;
   staffMemberId: string;
-  userId: string;
+  userId?: string;
   expiresAt: number;
 };
 
@@ -136,4 +139,3 @@ export function pageFromResponse<T>(items: T[], paginationResponse?: { totalItem
     pageSize: Number(paginationResponse?.pageSize || items.length || 25),
   };
 }
-
