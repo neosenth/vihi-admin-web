@@ -9,6 +9,7 @@ import {
   LogOut,
   Search,
   Shield,
+  Smartphone,
   UserPlus,
   UserCog,
   Users,
@@ -31,7 +32,7 @@ import './styles.css';
 const tokenKey = 'vihi.console.sessionToken';
 const tokenStore = window.sessionStorage;
 
-type View = 'overview' | 'users' | 'content' | 'gigs' | 'verification' | 'staff';
+type View = 'overview' | 'users' | 'content' | 'gigs' | 'verification' | 'staff' | 'appUpdate';
 
 type AuthState =
   | { status: 'anonymous' }
@@ -65,6 +66,7 @@ function App() {
     { id: 'gigs' as const, label: 'Gigs', icon: Workflow },
     { id: 'verification' as const, label: 'Verification', icon: BadgeCheck },
     { id: 'staff' as const, label: 'Staff', icon: UserCog },
+    { id: 'appUpdate' as const, label: 'App Update', icon: Smartphone },
   ];
 
   return (
@@ -114,6 +116,7 @@ function App() {
         {view === 'gigs' && <GigsPanel token={auth.token} />}
         {view === 'verification' && <VerificationPanel token={auth.token} />}
         {view === 'staff' && <StaffPanel token={auth.token} />}
+        {view === 'appUpdate' && <AppUpdatePanel token={auth.token} />}
       </main>
     </div>
   );
@@ -506,6 +509,128 @@ function StaffPanel({ token }: { token: string }) {
         ))}
       </DataTable>
     </section>
+  );
+}
+
+type AppUpdatePolicy = {
+  platform: string;
+  // int64 fields arrive as strings over Connect JSON.
+  minBuild?: string;
+  latestBuild?: string;
+  latestVersionLabel?: string;
+  storeUrl?: string;
+  message?: string;
+  forceUpdate?: boolean;
+  shorebirdEnabled?: boolean;
+  blockShorebirdWhenStoreUpdate?: boolean;
+  patchBetaRolloutPercent?: number;
+  checkIntervalMinutes?: number;
+  updatedAt?: string;
+  updatedBy?: string;
+};
+
+function AppUpdatePanel({ token }: { token: string }) {
+  const { data, error, reload } = useRpc<{ policies: AppUpdatePolicy[] }>(
+    '/admin.v1.AdminAppUpdateService/ListAppUpdatePolicies',
+    {},
+    token,
+  );
+  const policies = data?.policies || [];
+  const findPolicy = (platform: string): AppUpdatePolicy =>
+    policies.find((p) => p.platform === platform) || { platform };
+  return (
+    <section>
+      <Toolbar title="App Update Policy" onRefresh={reload} />
+      {error && <ErrorLine error={error} />}
+      <p className="hint">
+        Build numbers are server-authoritative: a client whose build is below
+        <strong> Min supported build</strong> (or with Force update on) is hard-blocked;
+        below <strong>Latest build</strong> gets an optional nudge.
+      </p>
+      {['ios', 'android'].map((platform) => (
+        <PolicyEditor key={platform} token={token} policy={findPolicy(platform)} onSaved={reload} />
+      ))}
+    </section>
+  );
+}
+
+function PolicyEditor({ token, policy, onSaved }: { token: string; policy: AppUpdatePolicy; onSaved: () => void }) {
+  const [form, setForm] = useState<AppUpdatePolicy>(policy);
+  const [status, setStatus] = useState('');
+  useEffect(() => {
+    setForm(policy);
+  }, [JSON.stringify(policy)]);
+
+  function set<K extends keyof AppUpdatePolicy>(key: K, value: AppUpdatePolicy[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setStatus('Saving…');
+    try {
+      await rpc(
+        '/admin.v1.AdminAppUpdateService/UpdateAppUpdatePolicy',
+        {
+          policy: {
+            platform: form.platform,
+            minBuild: String(form.minBuild || '0'),
+            latestBuild: String(form.latestBuild || '0'),
+            latestVersionLabel: form.latestVersionLabel || '',
+            storeUrl: form.storeUrl || '',
+            message: form.message || '',
+            forceUpdate: !!form.forceUpdate,
+            shorebirdEnabled: !!form.shorebirdEnabled,
+            blockShorebirdWhenStoreUpdate: !!form.blockShorebirdWhenStoreUpdate,
+            patchBetaRolloutPercent: Number(form.patchBetaRolloutPercent || 0),
+            checkIntervalMinutes: Number(form.checkIntervalMinutes || 15),
+          },
+          reason: { reasonCode: 'app_policy', reason: `app update policy updated for ${form.platform} from console` },
+        },
+        { token },
+      );
+      setStatus('Saved');
+      onSaved();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : 'Save failed');
+    }
+  }
+
+  return (
+    <form className="card" onSubmit={save}>
+      <h3>{form.platform.toUpperCase()}</h3>
+      <div className="formGrid">
+        <label>Min supported build
+          <input value={form.minBuild ?? ''} inputMode="numeric" onChange={(e) => set('minBuild', e.target.value)} />
+        </label>
+        <label>Latest build
+          <input value={form.latestBuild ?? ''} inputMode="numeric" onChange={(e) => set('latestBuild', e.target.value)} />
+        </label>
+        <label>Latest version label
+          <input value={form.latestVersionLabel ?? ''} placeholder="1.2.3" onChange={(e) => set('latestVersionLabel', e.target.value)} />
+        </label>
+        <label>Store URL
+          <input value={form.storeUrl ?? ''} placeholder="https://apps.apple.com/app/id…" onChange={(e) => set('storeUrl', e.target.value)} />
+        </label>
+        <label>Message (optional)
+          <input value={form.message ?? ''} onChange={(e) => set('message', e.target.value)} />
+        </label>
+        <label>Patch rollout %
+          <input value={String(form.patchBetaRolloutPercent ?? 0)} inputMode="numeric" onChange={(e) => set('patchBetaRolloutPercent', Number(e.target.value) || 0)} />
+        </label>
+        <label>Check interval (min)
+          <input value={String(form.checkIntervalMinutes ?? 15)} inputMode="numeric" onChange={(e) => set('checkIntervalMinutes', Number(e.target.value) || 0)} />
+        </label>
+      </div>
+      <label className="check"><input type="checkbox" checked={!!form.forceUpdate} onChange={(e) => set('forceUpdate', e.target.checked)} /> Force update (block all)</label>
+      <label className="check"><input type="checkbox" checked={!!form.shorebirdEnabled} onChange={(e) => set('shorebirdEnabled', e.target.checked)} /> Shorebird patches enabled</label>
+      <label className="check"><input type="checkbox" checked={!!form.blockShorebirdWhenStoreUpdate} onChange={(e) => set('blockShorebirdWhenStoreUpdate', e.target.checked)} /> Block patches when a store update exists</label>
+      <div className="actions">
+        <button type="submit">Save {form.platform}</button>
+        {status && <span>{status}</span>}
+        {form.updatedBy ? <span className="meta">last updated by {form.updatedBy}</span> : null}
+      </div>
+    </form>
   );
 }
 
