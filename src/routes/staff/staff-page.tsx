@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { type ColumnDef } from '@tanstack/react-table';
-import { KeyRound, MoreHorizontal, RefreshCw, ShieldX, Smartphone, UserCog, UserPlus, Users as UsersIcon, UserX } from 'lucide-react';
+import { KeyRound, MoreHorizontal, RefreshCw, ShieldX, Smartphone, UserCheck, UserCog, UserPlus, Users as UsersIcon, UserX } from 'lucide-react';
 import { useStaff, useStaffActions } from './queries';
 import type { AdminRole, Staff } from '@/lib/types';
 import { STAFF_ROLES } from '@/lib/types';
@@ -30,7 +30,7 @@ import { toast } from '@/components/ui/sonner';
 
 const OWNER_ROLE = 'ADMIN_ROLE_OWNER';
 
-type RowAction = 'role' | 'resetPassword' | 'resetTotp' | 'suspend' | 'revoke';
+type RowAction = 'role' | 'resetPassword' | 'resetTotp' | 'suspend' | 'reinstate' | 'revoke';
 
 export function StaffPage() {
   const { can } = useAuth();
@@ -118,6 +118,11 @@ export function StaffPage() {
                   {s.status === 'STAFF_STATUS_ACTIVE' && (
                     <DropdownMenuItem onSelect={() => setActive({ staff: s, action: 'suspend' })}>
                       <UserX /> Suspend
+                    </DropdownMenuItem>
+                  )}
+                  {s.status === 'STAFF_STATUS_SUSPENDED' && (
+                    <DropdownMenuItem onSelect={() => setActive({ staff: s, action: 'reinstate' })}>
+                      <UserCheck /> Reinstate
                     </DropdownMenuItem>
                   )}
                   {s.status !== 'STAFF_STATUS_REVOKED' && (
@@ -229,6 +234,21 @@ export function StaffPage() {
           onConfirm={async (reason) => {
             await actions.suspend.mutateAsync({ staffMemberId: active.staff.id, reason });
             toast.success('Staff suspended');
+          }}
+        />
+      )}
+
+      {manage && active?.action === 'reinstate' && (
+        <ConfirmDialog
+          open
+          onOpenChange={(o) => !o && setActive(null)}
+          title="Reinstate staff"
+          description={`Restore console access for ${active.staff.displayName || active.staff.email}? They will be able to sign in again.`}
+          confirmLabel="Reinstate"
+          requireReason
+          onConfirm={async (reason) => {
+            await actions.reinstate.mutateAsync({ staffMemberId: active.staff.id, reason });
+            toast.success('Staff reinstated');
           }}
         />
       )}

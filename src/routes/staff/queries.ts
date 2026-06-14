@@ -50,6 +50,15 @@ export function useStaffActions() {
     onSuccess: invalidate,
   });
 
+  const reinstate = useMutation({
+    mutationFn: (v: { staffMemberId: string; reason: string }) =>
+      rpc<{ staff: Staff }>('/admin.v1.AdminStaffService/ReinstateStaff', {
+        staffMemberId: v.staffMemberId,
+        reason: mkReason(v.reason),
+      }),
+    onSuccess: invalidate,
+  });
+
   const revoke = useMutation({
     mutationFn: (v: { staffMemberId: string; reason: string }) =>
       rpc<{ staff: Staff }>('/admin.v1.AdminStaffService/RevokeStaffAccess', {
@@ -77,5 +86,5 @@ export function useStaffActions() {
     onSuccess: invalidate,
   });
 
-  return { create, updateRole, suspend, revoke, resetPassword, resetTotp };
+  return { create, updateRole, suspend, reinstate, revoke, resetPassword, resetTotp };
 }
