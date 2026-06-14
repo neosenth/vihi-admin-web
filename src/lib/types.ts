@@ -1,0 +1,223 @@
+/**
+ * TypeScript shapes for admin RPC responses.
+ *
+ * Note on the wire format: the backend serializes protobuf as JSON (protojson).
+ * That means enum fields arrive as their full UPPER_SNAKE name strings
+ * (e.g. "VERIFICATION_STATUS_VERIFIED") and int64 fields arrive as strings.
+ * We therefore type timestamps/counts as `string | number` and coerce on use.
+ */
+
+export type Int64 = string | number;
+
+// ---- session / staff --------------------------------------------------------
+
+export type AdminRole =
+  | 'ADMIN_ROLE_OWNER'
+  | 'ADMIN_ROLE_SUPER_ADMIN'
+  | 'ADMIN_ROLE_ADMIN'
+  | 'ADMIN_ROLE_MODERATOR'
+  | 'ADMIN_ROLE_VERIFICATION_REVIEWER'
+  | 'ADMIN_ROLE_SUPPORT'
+  | 'ADMIN_ROLE_ANALYST';
+
+export type Staff = {
+  id: string;
+  email: string;
+  displayName: string;
+  role: AdminRole | string;
+  status: string;
+  permissions?: string[];
+  mfaRequired?: boolean;
+  passwordResetRequired?: boolean;
+  lockedUntil?: Int64;
+  lastAdminLoginAt?: Int64;
+  linkedUserId?: string;
+  createdAt?: Int64;
+  updatedAt?: Int64;
+};
+
+export type AdminSession = {
+  id: string;
+  staffMemberId: string;
+  expiresAt: Int64;
+  mfaMethod?: string;
+};
+
+// ---- users ------------------------------------------------------------------
+
+export type InternalUser = {
+  id: string;
+  username: string;
+  email?: string;
+  phone?: string;
+  avatarUrl?: string;
+  bio?: string;
+  createdAt?: Int64;
+  updatedAt?: Int64;
+  authProvider?: string;
+  firstName?: string;
+  lastName?: string;
+  gender?: string;
+  dateOfBirth?: string;
+  country?: string;
+  hasPassword?: boolean;
+  role?: string;
+  isBanned?: boolean;
+  bannedUntil?: Int64;
+  banReason?: string;
+  hasGoogleLinked?: boolean;
+  deletionPending?: boolean;
+  deletionScheduledAt?: Int64;
+  followerCount?: Int64;
+  followingCount?: Int64;
+  verified?: boolean;
+};
+
+export type AdminUserDetail = {
+  user: InternalUser;
+  verificationSummary?: UserVerificationSummary;
+  contentCount?: Int64;
+  gigCount?: Int64;
+};
+
+// ---- verification -----------------------------------------------------------
+
+export type VerificationType =
+  | 'VERIFICATION_TYPE_UNSPECIFIED'
+  | 'VERIFICATION_TYPE_SELFIE_LIVENESS'
+  | 'VERIFICATION_TYPE_GOVERNMENT_ID';
+
+export type GovernmentIdType = 'GOVERNMENT_ID_TYPE_UNSPECIFIED' | 'GOVERNMENT_ID_TYPE_AADHAAR';
+
+export type VerificationStatus =
+  | 'VERIFICATION_STATUS_UNSPECIFIED'
+  | 'VERIFICATION_STATUS_NOT_STARTED'
+  | 'VERIFICATION_STATUS_PENDING'
+  | 'VERIFICATION_STATUS_PROCESSING'
+  | 'VERIFICATION_STATUS_VERIFIED'
+  | 'VERIFICATION_STATUS_FAILED'
+  | 'VERIFICATION_STATUS_EXPIRED'
+  | 'VERIFICATION_STATUS_REVOKED'
+  | 'VERIFICATION_STATUS_MANUAL_REVIEW';
+
+export type VerificationBadgeState =
+  | 'VERIFICATION_BADGE_STATE_NONE'
+  | 'VERIFICATION_BADGE_STATE_SELFIE_VERIFIED'
+  | 'VERIFICATION_BADGE_STATE_GOVERNMENT_ID_VERIFIED';
+
+export type VerificationAttempt = {
+  id: string;
+  userId: string;
+  verificationType: VerificationType | string;
+  governmentIdType?: GovernmentIdType | string;
+  provider?: string;
+  method?: string;
+  status: VerificationStatus | string;
+  reasonCode?: string;
+  failureMessage?: string;
+  confidenceScore?: number;
+  deviceId?: string;
+  createdAt?: Int64;
+  updatedAt?: Int64;
+  expiresAt?: Int64;
+  completedAt?: Int64;
+};
+
+export type UserVerificationSummary = {
+  userId: string;
+  selfieStatus?: VerificationStatus | string;
+  selfieVerifiedAt?: Int64;
+  selfieAttemptId?: string;
+  governmentIdStatus?: VerificationStatus | string;
+  governmentIdVerifiedAt?: Int64;
+  governmentIdAttemptId?: string;
+  governmentIdType?: GovernmentIdType | string;
+  completedGigsAsProCount?: number;
+  governmentIdRequired?: boolean;
+  governmentIdRequiredAfterGigs?: number;
+  badgeState?: VerificationBadgeState | string;
+  updatedAt?: Int64;
+  selfieFailedAttemptCount?: number;
+  selfieCooldownUntil?: Int64;
+};
+
+// ---- content ----------------------------------------------------------------
+
+export type ContentModerationState =
+  | 'CONTENT_MODERATION_STATE_UNSPECIFIED'
+  | 'CONTENT_MODERATION_STATE_NONE'
+  | 'CONTENT_MODERATION_STATE_UNDER_REVIEW'
+  | 'CONTENT_MODERATION_STATE_HIDDEN'
+  | 'CONTENT_MODERATION_STATE_POLICY_TOMBSTONED'
+  | 'CONTENT_MODERATION_STATE_RESTORED';
+
+export type AdminContent = {
+  contentId: string;
+  creatorId: string;
+  contentType: string;
+  state: string;
+  visibility: string;
+  moderationState: ContentModerationState | string;
+  thumbnailUrl?: string;
+  hlsUrl?: string;
+  bodyText?: string;
+  createdAt?: Int64;
+  updatedAt?: Int64;
+};
+
+// ---- gigs -------------------------------------------------------------------
+
+export type GigStatus =
+  | 'GIG_STATUS_OPEN'
+  | 'GIG_STATUS_HIRED'
+  | 'GIG_STATUS_COMPLETED'
+  | 'GIG_STATUS_CANCELLED'
+  | 'GIG_STATUS_EXPIRED';
+
+export type AdminGig = {
+  gigId: string;
+  contentId: string;
+  clientId: string;
+  title: string;
+  status: GigStatus | string;
+  currency: string;
+  estimatedPrice?: Int64;
+  acceptedPrice?: Int64;
+  createdAt?: Int64;
+  updatedAt?: Int64;
+};
+
+// ---- metrics ----------------------------------------------------------------
+
+export type PlatformOverview = {
+  totalUsers?: Int64;
+  newUsers24h?: Int64;
+  bannedUsers?: Int64;
+  contentPosts24h?: Int64;
+  gigPosts24h?: Int64;
+  pendingVerificationAttempts?: Int64;
+};
+
+// ---- app update -------------------------------------------------------------
+
+export type AppUpdatePolicy = {
+  platform: string;
+  minBuild?: Int64;
+  latestBuild?: Int64;
+  forceUpdate?: boolean;
+  updatedAt?: Int64;
+  updatedBy?: string;
+};
+
+// ---- shared -----------------------------------------------------------------
+
+export type MutationReason = { reasonCode: string; reason: string; requestId?: string };
+
+export const STAFF_ROLES: AdminRole[] = [
+  'ADMIN_ROLE_SUPER_ADMIN',
+  'ADMIN_ROLE_ADMIN',
+  'ADMIN_ROLE_MODERATOR',
+  'ADMIN_ROLE_VERIFICATION_REVIEWER',
+  'ADMIN_ROLE_SUPPORT',
+  'ADMIN_ROLE_ANALYST',
+];
