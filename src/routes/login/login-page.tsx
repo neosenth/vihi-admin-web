@@ -134,13 +134,21 @@ export function LoginPage() {
           )}
           <Field label="Authenticator code">
             <Input
+              id="totp"
+              name="totp"
               value={code}
-              onChange={(e) => setCode(e.target.value)}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
               placeholder="123456"
               autoFocus
               required
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="Authenticator code"
             />
           </Field>
           <Button type="submit" className="w-full" disabled={busy || (!challenge.totpEnrolled && !challenge.enrollment)}>

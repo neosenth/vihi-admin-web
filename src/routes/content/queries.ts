@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagination, rpc, type PageInfo } from '@/lib/rpc';
-import type { AdminContent, MutationReason } from '@/lib/types';
+import type { AdminContent, AdminUserIdentity, MutationReason } from '@/lib/types';
 
 export type ContentListParams = {
   query: string;
@@ -22,7 +22,7 @@ export function useContent(p: ContentListParams) {
     queryKey: ['content', p],
     placeholderData: keepPreviousData,
     queryFn: () =>
-      rpc<{ content: AdminContent[]; pagination?: PageInfo }>('/admin.v1.AdminContentService/ListContent', {
+      rpc<{ content: AdminContent[]; pagination?: PageInfo; users?: AdminUserIdentity[] }>('/admin.v1.AdminContentService/ListContent', {
         query: p.query || undefined,
         creatorId: p.creator || undefined,
         contentType: p.contentType || undefined,

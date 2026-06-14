@@ -6,12 +6,13 @@ import { ContentDetail } from './content-detail';
 import type { AdminContent } from '@/lib/types';
 import { useUrlState } from '@/lib/use-url-state';
 import { totalItems } from '@/lib/rpc';
-import { cleanEnum, formatDay, formatNumber, shortId } from '@/lib/format';
+import { cleanEnum, formatDay, formatNumber, formatRelative, shortId } from '@/lib/format';
 import { PageHeader } from '@/components/data/page-header';
 import { DataTable } from '@/components/data/data-table';
 import { Pagination } from '@/components/data/pagination';
 import { SearchInput } from '@/components/data/search-input';
 import { EmptyState } from '@/components/data/empty-state';
+import { IdentityCell, identityLookup } from '@/components/data/identity-cell';
 import { ModerationBadge } from '@/components/status';
 import { Thumbnail } from '@/components/media/thumbnail';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +41,7 @@ export function ContentPage() {
   });
   const items = data?.content ?? [];
   const total = totalItems(data?.pagination, items.length);
+  const lookup = React.useMemo(() => identityLookup(data?.users), [data?.users]);
 
   const columns = React.useMemo<ColumnDef<AdminContent>[]>(
     () => [
@@ -58,6 +60,15 @@ export function ContentPage() {
               </div>
             </div>
           );
+        },
+      },
+      {
+        id: 'creator',
+        header: 'Creator',
+        enableSorting: false,
+        cell: ({ row }) => {
+          const u = lookup(row.original.creatorId);
+          return <IdentityCell username={u?.username} name={u?.displayName} avatarUrl={u?.avatarUrl} fallbackId={row.original.creatorId} />;
         },
       },
       {
@@ -80,13 +91,19 @@ export function ContentPage() {
       },
       { id: 'moderation', header: 'Moderation', enableSorting: false, cell: ({ row }) => <ModerationBadge state={row.original.moderationState} /> },
       {
+        id: 'created',
+        header: 'Created',
+        accessorFn: (c) => Number(c.createdAt || 0),
+        cell: ({ row }) => <span title={formatDay(row.original.createdAt)}>{formatRelative(row.original.createdAt)}</span>,
+      },
+      {
         id: 'updated',
         header: 'Updated',
         accessorFn: (c) => Number(c.updatedAt || 0),
-        cell: ({ row }) => formatDay(row.original.updatedAt),
+        cell: ({ row }) => <span title={formatDay(row.original.updatedAt)}>{formatRelative(row.original.updatedAt)}</span>,
       },
     ],
-    [],
+    [lookup],
   );
 
   return (

@@ -80,6 +80,14 @@ export type AdminUserDetail = {
   gigCount?: Int64;
 };
 
+/** Display-only user identity attached to admin list responses (creator/client/subject). */
+export type AdminUserIdentity = {
+  userId: string;
+  username?: string;
+  displayName?: string;
+  avatarUrl?: string;
+};
+
 // ---- verification -----------------------------------------------------------
 
 export type VerificationType =
@@ -183,6 +191,7 @@ export type AdminGig = {
   currency: string;
   estimatedPrice?: Int64;
   acceptedPrice?: Int64;
+  thumbnailUrl?: string;
   createdAt?: Int64;
   updatedAt?: Int64;
 };

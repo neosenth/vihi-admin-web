@@ -6,14 +6,14 @@ import { UserDetail } from './user-detail';
 import type { InternalUser } from '@/lib/types';
 import { useUrlState } from '@/lib/use-url-state';
 import { totalItems } from '@/lib/rpc';
-import { cleanEnum, formatDay, formatNumber, initials, maskContact, shortId } from '@/lib/format';
+import { cleanEnum, formatDay, formatNumber, fullName, maskContact } from '@/lib/format';
 import { PageHeader } from '@/components/data/page-header';
 import { DataTable } from '@/components/data/data-table';
 import { Pagination } from '@/components/data/pagination';
 import { SearchInput } from '@/components/data/search-input';
 import { EmptyState } from '@/components/data/empty-state';
+import { IdentityCell } from '@/components/data/identity-cell';
 import { UserStateBadge } from '@/components/status';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -42,16 +42,13 @@ export function UsersPage() {
         cell: ({ row }) => {
           const u = row.original;
           return (
-            <div className="flex items-center gap-3">
-              <Avatar className="size-8">
-                {u.avatarUrl && <AvatarImage src={u.avatarUrl} alt={u.username} />}
-                <AvatarFallback>{initials(u.username)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <div className="font-medium">{u.username}</div>
-                <div className="truncate text-xs text-muted-foreground">{maskContact(u.email || u.phone) || shortId(u.id)}</div>
-              </div>
-            </div>
+            <IdentityCell
+              username={u.username}
+              name={fullName(u.firstName, u.lastName)}
+              avatarUrl={u.avatarUrl}
+              fallbackId={u.id}
+              secondaryFallback={maskContact(u.email || u.phone)}
+            />
           );
         },
       },

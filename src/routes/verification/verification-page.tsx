@@ -6,12 +6,13 @@ import { useVerificationAttempts } from './queries';
 import type { VerificationAttempt } from '@/lib/types';
 import { useUrlState } from '@/lib/use-url-state';
 import { totalItems } from '@/lib/rpc';
-import { cleanEnum, formatRelative, shortId } from '@/lib/format';
+import { cleanEnum, formatRelative } from '@/lib/format';
 import { PageHeader } from '@/components/data/page-header';
 import { DataTable } from '@/components/data/data-table';
 import { Pagination } from '@/components/data/pagination';
 import { SearchInput } from '@/components/data/search-input';
 import { EmptyState } from '@/components/data/empty-state';
+import { IdentityCell, identityLookup } from '@/components/data/identity-cell';
 import { VerificationStatusBadge } from '@/components/status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,10 +31,19 @@ export function VerificationPage() {
   const { data, isLoading, isFetching, refetch } = useVerificationAttempts({ userId, type, status, page, pageSize: PAGE_SIZE });
   const attempts = data?.attempts ?? [];
   const total = totalItems(data?.pagination, attempts.length);
+  const lookup = React.useMemo(() => identityLookup(data?.users), [data?.users]);
 
   const columns = React.useMemo<ColumnDef<VerificationAttempt>[]>(
     () => [
-      { id: 'user', header: 'User', enableSorting: false, cell: ({ row }) => <code className="font-mono text-xs">{shortId(row.original.userId)}</code> },
+      {
+        id: 'user',
+        header: 'User',
+        enableSorting: false,
+        cell: ({ row }) => {
+          const u = lookup(row.original.userId);
+          return <IdentityCell username={u?.username} name={u?.displayName} avatarUrl={u?.avatarUrl} fallbackId={row.original.userId} />;
+        },
+      },
       { id: 'type', header: 'Type', enableSorting: false, cell: ({ row }) => <Badge tone="muted">{cleanEnum(row.original.verificationType)}</Badge> },
       { id: 'status', header: 'Status', enableSorting: false, cell: ({ row }) => <VerificationStatusBadge status={row.original.status} /> },
       { id: 'provider', header: 'Provider', enableSorting: false, cell: ({ row }) => <span className="text-sm">{cleanEnum(row.original.provider)}</span> },
@@ -50,7 +60,7 @@ export function VerificationPage() {
         cell: ({ row }) => formatRelative(row.original.createdAt),
       },
     ],
-    [],
+    [lookup],
   );
 
   return (

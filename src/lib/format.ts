@@ -134,3 +134,8 @@ export function shortId(id?: string, len = 8): string {
   if (!id) return '—';
   return id.length > len ? id.slice(0, len) : id;
 }
+
+/** Compose a display name from first/last parts, collapsing blanks. */
+export function fullName(first?: string, last?: string): string {
+  return [first, last].map((s) => (s || '').trim()).filter(Boolean).join(' ');
+}

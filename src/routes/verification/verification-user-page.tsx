@@ -36,7 +36,7 @@ export function VerificationUserPage() {
   async function runConfirm(reason: string) {
     if (!target) return;
     await revoke.mutateAsync({ target, reason });
-    toast.success(target === 'both' ? 'Revoked selfie and Aadhaar' : `Revoked ${target}`);
+    toast.success(target === 'both' ? 'Verification revoked' : `Revoked ${target}`);
   }
 
   const columns = React.useMemo<ColumnDef<VerificationAttempt>[]>(
@@ -133,7 +133,7 @@ export function VerificationUserPage() {
           </div>
           {canRevoke && (
             <Button variant="destructive" size="sm" disabled={!selfieVerified && !aadhaarVerified} onClick={() => setTarget('both')}>
-              Revoke both
+              Revoke
             </Button>
           )}
         </CardContent>
@@ -153,8 +153,12 @@ export function VerificationUserPage() {
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(v) => !v && setTarget(null)}
-        title={target === 'both' ? 'Revoke both verifications' : target === 'aadhaar' ? 'Revoke Aadhaar' : 'Revoke selfie'}
-        description="The user will lose this verification badge and may need to re-verify. Recorded in the audit log."
+        title={target === 'both' ? 'Revoke verification' : target === 'aadhaar' ? 'Revoke Aadhaar' : 'Revoke selfie'}
+        description={
+          target === 'both'
+            ? 'This revokes the user’s selfie and Aadhaar verification. They lose all verification badges and may need to re-verify. Recorded in the audit log.'
+            : 'The user will lose this verification badge and may need to re-verify. Recorded in the audit log.'
+        }
         confirmLabel="Revoke"
         destructive
         requireReason

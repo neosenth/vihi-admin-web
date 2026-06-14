@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagination, rpc, type PageInfo } from '@/lib/rpc';
-import type { AdminGig, MutationReason } from '@/lib/types';
+import type { AdminGig, AdminUserIdentity, MutationReason } from '@/lib/types';
 
 export type GigListParams = { query: string; status: string; user: string; page: number; pageSize: number };
 
@@ -13,7 +13,7 @@ export function useGigs(p: GigListParams) {
     queryKey: ['gigs', p],
     placeholderData: keepPreviousData,
     queryFn: () =>
-      rpc<{ gigs: AdminGig[]; pagination?: PageInfo }>('/admin.v1.AdminGigService/ListGigs', {
+      rpc<{ gigs: AdminGig[]; pagination?: PageInfo; users?: AdminUserIdentity[] }>('/admin.v1.AdminGigService/ListGigs', {
         userId: p.user || undefined,
         status: p.status || undefined,
         query: p.query || undefined,

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagination, rpc, type PageInfo } from '@/lib/rpc';
-import type { AdminUserDetail, MutationReason, UserVerificationSummary, VerificationAttempt } from '@/lib/types';
+import type { AdminUserDetail, AdminUserIdentity, MutationReason, UserVerificationSummary, VerificationAttempt } from '@/lib/types';
 
 export type AttemptListParams = {
   userId: string;
@@ -19,7 +19,7 @@ export function useVerificationAttempts(p: AttemptListParams) {
     queryKey: ['verification', p],
     placeholderData: keepPreviousData,
     queryFn: () =>
-      rpc<{ attempts: VerificationAttempt[]; pagination?: PageInfo }>(
+      rpc<{ attempts: VerificationAttempt[]; pagination?: PageInfo; users?: AdminUserIdentity[] }>(
         '/admin.v1.AdminVerificationService/ListVerificationAttempts',
         {
           userId: p.userId || undefined,

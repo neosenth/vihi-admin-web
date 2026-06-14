@@ -12,6 +12,8 @@ import { DataTable } from '@/components/data/data-table';
 import { Pagination } from '@/components/data/pagination';
 import { SearchInput } from '@/components/data/search-input';
 import { EmptyState } from '@/components/data/empty-state';
+import { IdentityCell, identityLookup } from '@/components/data/identity-cell';
+import { Thumbnail } from '@/components/media/thumbnail';
 import { GigStatusBadge } from '@/components/status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,7 @@ export function GigsPage() {
   const { data, isLoading, isFetching, refetch } = useGigs({ query, status, user, page, pageSize: PAGE_SIZE });
   const gigs = data?.gigs ?? [];
   const total = totalItems(data?.pagination, gigs.length);
+  const lookup = React.useMemo(() => identityLookup(data?.users), [data?.users]);
 
   const columns = React.useMemo<ColumnDef<AdminGig>[]>(
     () => [
@@ -41,11 +44,23 @@ export function GigsPage() {
         cell: ({ row }) => {
           const g = row.original;
           return (
-            <div className="min-w-0">
-              <div className="truncate font-medium">{g.title || shortId(g.gigId)}</div>
-              <div className="truncate text-xs text-muted-foreground">{shortId(g.clientId)}</div>
+            <div className="flex items-center gap-3">
+              <Thumbnail src={g.thumbnailUrl} className="h-10 w-16 shrink-0" />
+              <div className="min-w-0">
+                <div className="truncate font-medium">{g.title || shortId(g.gigId)}</div>
+                <div className="truncate font-mono text-xs text-muted-foreground">{shortId(g.gigId)}</div>
+              </div>
             </div>
           );
+        },
+      },
+      {
+        id: 'client',
+        header: 'Client',
+        enableSorting: false,
+        cell: ({ row }) => {
+          const u = lookup(row.original.clientId);
+          return <IdentityCell username={u?.username} name={u?.displayName} avatarUrl={u?.avatarUrl} fallbackId={row.original.clientId} />;
         },
       },
       { id: 'status', header: 'Status', enableSorting: false, cell: ({ row }) => <GigStatusBadge status={row.original.status} /> },
@@ -62,7 +77,7 @@ export function GigsPage() {
         cell: ({ row }) => <span title={formatDay(row.original.updatedAt)}>{formatRelative(row.original.updatedAt)}</span>,
       },
     ],
-    [],
+    [lookup],
   );
 
   return (
