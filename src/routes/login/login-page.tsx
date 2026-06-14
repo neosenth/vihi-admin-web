@@ -24,7 +24,9 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
-  const [code, setCode] = React.useState('');
+  // Uncontrolled: a controlled value fights password-manager autofill on mount
+  // (Bitwarden's fill races React's first commit and only the first digit sticks).
+  const codeRef = React.useRef<HTMLInputElement>(null);
   const [challenge, setChallenge] = React.useState<Challenge | null>(null);
   const [error, setError] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -75,6 +77,7 @@ export function LoginPage() {
     const procedure = challenge.totpEnrolled
       ? '/admin.v1.AdminSessionService/CompleteTotpLogin'
       : '/admin.v1.AdminSessionService/VerifyTotpEnrollment';
+    const code = (codeRef.current?.value ?? '').replace(/\D/g, '');
     try {
       const res = await rpc<{ sessionToken: string; staff: Staff }>(procedure, {
         loginChallengeId: challenge.id,
@@ -134,10 +137,10 @@ export function LoginPage() {
           )}
           <Field label="Authenticator code">
             <Input
+              ref={codeRef}
               id="totp"
               name="totp"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              defaultValue=""
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -159,7 +162,6 @@ export function LoginPage() {
             className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
             onClick={() => {
               setChallenge(null);
-              setCode('');
               setError('');
             }}
           >
