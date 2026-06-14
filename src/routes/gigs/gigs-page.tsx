@@ -45,7 +45,7 @@ export function GigsPage() {
           const g = row.original;
           return (
             <div className="flex items-center gap-3">
-              <Thumbnail src={g.thumbnailUrl} className="h-10 w-16 shrink-0" />
+              <Thumbnail src={g.thumbnailUrl} className="w-9 shrink-0" />
               <div className="min-w-0">
                 <div className="truncate font-medium">{g.title || shortId(g.gigId)}</div>
                 <div className="truncate font-mono text-xs text-muted-foreground">{shortId(g.gigId)}</div>

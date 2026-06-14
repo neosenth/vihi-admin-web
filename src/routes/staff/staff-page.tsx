@@ -115,12 +115,16 @@ export function StaffPage() {
                     <Smartphone /> Reset TOTP
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => setActive({ staff: s, action: 'suspend' })}>
-                    <UserX /> Suspend
-                  </DropdownMenuItem>
-                  <DropdownMenuItem destructive onSelect={() => setActive({ staff: s, action: 'revoke' })}>
-                    <ShieldX /> Revoke access
-                  </DropdownMenuItem>
+                  {s.status === 'STAFF_STATUS_ACTIVE' && (
+                    <DropdownMenuItem onSelect={() => setActive({ staff: s, action: 'suspend' })}>
+                      <UserX /> Suspend
+                    </DropdownMenuItem>
+                  )}
+                  {s.status !== 'STAFF_STATUS_REVOKED' && (
+                    <DropdownMenuItem destructive onSelect={() => setActive({ staff: s, action: 'revoke' })}>
+                      <ShieldX /> Revoke access
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

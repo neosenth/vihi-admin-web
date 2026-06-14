@@ -56,7 +56,12 @@ export function HlsPlayer({ src, poster, className }: { src?: string; poster?: s
 
   if (!src) {
     return (
-      <div className={cn('flex aspect-video items-center justify-center rounded-lg border bg-muted text-muted-foreground', className)}>
+      <div
+        className={cn(
+          'mx-auto flex aspect-[9/16] w-full max-w-[260px] items-center justify-center rounded-lg border bg-muted text-muted-foreground',
+          className,
+        )}
+      >
         <div className="flex flex-col items-center gap-2 text-sm">
           <FileVideo className="size-6" />
           No media to preview
@@ -65,9 +70,11 @@ export function HlsPlayer({ src, poster, className }: { src?: string; poster?: s
     );
   }
 
+  // Vertical (9:16) player — all platform videos are portrait; constrain the
+  // width so the tall player stays a sensible size in the detail sheet.
   return (
-    <div className={cn('relative overflow-hidden rounded-lg border bg-black', className)}>
-      <video ref={videoRef} poster={poster} controls playsInline className="aspect-video w-full bg-black" />
+    <div className={cn('relative mx-auto w-full max-w-[260px] overflow-hidden rounded-lg border bg-black', className)}>
+      <video ref={videoRef} poster={poster} controls playsInline className="aspect-[9/16] w-full bg-black object-contain" />
       {error && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/70 text-sm text-white">
           Unable to load this stream

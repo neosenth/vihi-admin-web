@@ -53,10 +53,10 @@ export function ContentPage() {
           const c = row.original;
           return (
             <div className="flex items-center gap-3">
-              <Thumbnail src={c.thumbnailUrl} className="h-10 w-16" />
-              <div className="min-w-0">
+              <Thumbnail src={c.thumbnailUrl} className="w-9 shrink-0" />
+              <div className="min-w-0 max-w-[18rem]">
                 <div className="truncate font-medium">{c.bodyText || shortId(c.contentId)}</div>
-                <div className="truncate text-xs text-muted-foreground">{shortId(c.contentId)}</div>
+                <div className="truncate font-mono text-xs text-muted-foreground">{shortId(c.contentId)}</div>
               </div>
             </div>
           );

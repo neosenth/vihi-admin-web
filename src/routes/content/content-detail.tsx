@@ -28,7 +28,7 @@ export function ContentDetail({ contentId }: { contentId: string }) {
           <SheetTitle>Content</SheetTitle>
         </SheetHeader>
         <SheetBody className="space-y-3">
-          <Skeleton className="aspect-video w-full" />
+          <Skeleton className="mx-auto aspect-[9/16] w-full max-w-[260px]" />
           <Skeleton className="h-24 w-full" />
         </SheetBody>
       </>
@@ -36,6 +36,9 @@ export function ContentDetail({ contentId }: { contentId: string }) {
   }
 
   const isVideo = c.contentType?.includes('VIDEO');
+  const ms = c.moderationState;
+  const isHidden = ms === 'CONTENT_MODERATION_STATE_HIDDEN';
+  const isTombstoned = ms === 'CONTENT_MODERATION_STATE_POLICY_TOMBSTONED';
 
   async function runConfirm(reason: string) {
     if (!action || !c) return;
@@ -78,17 +81,25 @@ export function ContentDetail({ contentId }: { contentId: string }) {
         </DetailSection>
       </SheetBody>
 
-      {can('content.moderate') && (
+      {can('content.moderate') && !isTombstoned && (
         <SheetFooter className="flex-wrap">
-          <Button variant="outline" size="sm" onClick={() => setAction('Hide')}>
-            <EyeOff /> Hide
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => setAction('Restore')}>
-            <RotateCcw /> Restore
-          </Button>
+          {isHidden ? (
+            <Button variant="outline" size="sm" onClick={() => setAction('Restore')}>
+              <RotateCcw /> Restore
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => setAction('Hide')}>
+              <EyeOff /> Hide
+            </Button>
+          )}
           <Button variant="destructive" size="sm" onClick={() => setAction('Tombstone')}>
             <Trash2 /> Tombstone
           </Button>
+        </SheetFooter>
+      )}
+      {can('content.moderate') && isTombstoned && (
+        <SheetFooter>
+          <p className="text-xs text-muted-foreground">This content has been tombstoned (permanent). No further actions.</p>
         </SheetFooter>
       )}
 
