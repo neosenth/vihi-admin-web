@@ -517,14 +517,7 @@ type AppUpdatePolicy = {
   // int64 fields arrive as strings over Connect JSON.
   minBuild?: string;
   latestBuild?: string;
-  latestVersionLabel?: string;
-  storeUrl?: string;
-  message?: string;
   forceUpdate?: boolean;
-  shorebirdEnabled?: boolean;
-  blockShorebirdWhenStoreUpdate?: boolean;
-  patchBetaRolloutPercent?: number;
-  checkIntervalMinutes?: number;
   updatedAt?: string;
   updatedBy?: string;
 };
@@ -576,14 +569,7 @@ function PolicyEditor({ token, policy, onSaved }: { token: string; policy: AppUp
             platform: form.platform,
             minBuild: String(form.minBuild || '0'),
             latestBuild: String(form.latestBuild || '0'),
-            latestVersionLabel: form.latestVersionLabel || '',
-            storeUrl: form.storeUrl || '',
-            message: form.message || '',
             forceUpdate: !!form.forceUpdate,
-            shorebirdEnabled: !!form.shorebirdEnabled,
-            blockShorebirdWhenStoreUpdate: !!form.blockShorebirdWhenStoreUpdate,
-            patchBetaRolloutPercent: Number(form.patchBetaRolloutPercent || 0),
-            checkIntervalMinutes: Number(form.checkIntervalMinutes || 15),
           },
           reason: { reasonCode: 'app_policy', reason: `app update policy updated for ${form.platform} from console` },
         },
@@ -606,25 +592,8 @@ function PolicyEditor({ token, policy, onSaved }: { token: string; policy: AppUp
         <label>Latest build
           <input value={form.latestBuild ?? ''} inputMode="numeric" onChange={(e) => set('latestBuild', e.target.value)} />
         </label>
-        <label>Latest version label
-          <input value={form.latestVersionLabel ?? ''} placeholder="1.2.3" onChange={(e) => set('latestVersionLabel', e.target.value)} />
-        </label>
-        <label>Store URL
-          <input value={form.storeUrl ?? ''} placeholder="https://apps.apple.com/app/id…" onChange={(e) => set('storeUrl', e.target.value)} />
-        </label>
-        <label>Message (optional)
-          <input value={form.message ?? ''} onChange={(e) => set('message', e.target.value)} />
-        </label>
-        <label>Patch rollout %
-          <input value={String(form.patchBetaRolloutPercent ?? 0)} inputMode="numeric" onChange={(e) => set('patchBetaRolloutPercent', Number(e.target.value) || 0)} />
-        </label>
-        <label>Check interval (min)
-          <input value={String(form.checkIntervalMinutes ?? 15)} inputMode="numeric" onChange={(e) => set('checkIntervalMinutes', Number(e.target.value) || 0)} />
-        </label>
       </div>
       <label className="check"><input type="checkbox" checked={!!form.forceUpdate} onChange={(e) => set('forceUpdate', e.target.checked)} /> Force update (block all)</label>
-      <label className="check"><input type="checkbox" checked={!!form.shorebirdEnabled} onChange={(e) => set('shorebirdEnabled', e.target.checked)} /> Shorebird patches enabled</label>
-      <label className="check"><input type="checkbox" checked={!!form.blockShorebirdWhenStoreUpdate} onChange={(e) => set('blockShorebirdWhenStoreUpdate', e.target.checked)} /> Block patches when a store update exists</label>
       <div className="actions">
         <button type="submit">Save {form.platform}</button>
         {status && <span>{status}</span>}
