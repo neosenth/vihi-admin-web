@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Download, FileText, ImageOff, ScanFace, IdCard } from 'lucide-react';
 import { useVerificationAttemptDetail } from './queries';
 import type { VerificationArtifact, VerificationIdentityDocument, VerificationProviderEvent } from '@/lib/types';
-import { cleanEnum, formatDate, shortId, toNum } from '@/lib/format';
+import { cleanEnum, formatDate, getReasonLabel, shortId, toNum } from '@/lib/format';
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -144,7 +144,7 @@ function EvidenceBody({ attemptId }: { attemptId: string }) {
                 )}
                 {(attempt.reasonCode || attempt.failureMessage) && (
                   <DetailRow label="Reason">
-                    <span className="text-right">{attempt.failureMessage || cleanEnum(attempt.reasonCode)}</span>
+                    <span className="text-right">{getReasonLabel(attempt.reasonCode, attempt.failureMessage)}</span>
                   </DetailRow>
                 )}
                 {attempt.providerReferenceId && (

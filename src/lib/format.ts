@@ -77,6 +77,40 @@ export function cleanEnum(value?: string): string {
   return v.replace(/_/g, ' ').toLowerCase().trim() || value.toLowerCase();
 }
 
+// Friendly fallbacks for verification failure codes, used only when the server
+// didn't supply a message (older rows). The server now sends a clean
+// failure_message for failures, so this is a safety net.
+const VERIFICATION_REASON_LABELS: Record<string, string> = {
+  liveness_failed: 'Selfie liveness check failed',
+  ai_analysis_failed: 'Selfie analysis could not be completed',
+  aadhaar_face_match_failed: 'Aadhaar photo did not match the selfie',
+  face_match_analysis_failed: 'Face match could not be completed',
+  duplicate_government_id: 'Aadhaar already verified on another account',
+  selfie_artifact_missing: 'No verified selfie available for face match',
+  aadhaar_portrait_missing: 'Could not read the Aadhaar photo',
+  digio_create_failed: 'Could not start Aadhaar verification',
+  digio_gateway_token_missing: 'Could not start Aadhaar verification',
+  digio_verification_failed: 'DigiLocker Aadhaar verification failed',
+  digilocker_action_failed: 'DigiLocker Aadhaar verification failed',
+  digilocker_action_expired: 'DigiLocker session expired',
+  aadhaar_evidence_missing: 'Aadhaar details were not available',
+  digio_request_expired: 'Aadhaar verification request expired',
+  verification_timeout: 'Timed out before completing',
+  attempt_expired: 'Session expired before completing',
+  superseded: 'Replaced by a newer attempt',
+};
+
+/**
+ * Human-readable reason for a verification attempt. Prefers the server-provided
+ * message; falls back to a code label. Returns "—" when there is no reason
+ * (e.g. verified/pending/processing attempts) instead of a bogus "unknown".
+ */
+export function getReasonLabel(reasonCode?: string, failureMessage?: string): string {
+  if (failureMessage && failureMessage.trim()) return failureMessage;
+  if (reasonCode && reasonCode.trim()) return VERIFICATION_REASON_LABELS[reasonCode] ?? cleanEnum(reasonCode);
+  return '—';
+}
+
 /** Last segment of a proto enum, lowercased: "GIG_STATUS_OPEN" -> "open". */
 export function enumLabel(value?: string): string {
   if (!value) return 'unknown';

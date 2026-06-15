@@ -6,7 +6,7 @@ import { useRevokeVerification, useUserVerification } from './queries';
 import { AttemptEvidenceSheet } from './attempt-evidence-sheet';
 import { useAuth } from '@/lib/auth';
 import type { UserVerificationSummary, VerificationAttempt } from '@/lib/types';
-import { cleanEnum, formatDate, formatRelative, shortId } from '@/lib/format';
+import { cleanEnum, formatDate, formatRelative, getReasonLabel, shortId } from '@/lib/format';
 import { PageHeader } from '@/components/data/page-header';
 import { DataTable } from '@/components/data/data-table';
 import { EmptyState } from '@/components/data/empty-state';
@@ -52,7 +52,7 @@ export function VerificationUserPage() {
         header: 'Reason',
         enableSorting: false,
         cell: ({ row }) => (
-          <span className="text-sm text-muted-foreground">{row.original.failureMessage || cleanEnum(row.original.reasonCode) || '—'}</span>
+          <span className="text-sm text-muted-foreground">{getReasonLabel(row.original.reasonCode, row.original.failureMessage)}</span>
         ),
       },
       { id: 'created', header: 'Created', accessorFn: (a) => Number(a.createdAt || 0), cell: ({ row }) => formatRelative(row.original.createdAt) },

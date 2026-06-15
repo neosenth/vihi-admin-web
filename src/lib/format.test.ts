@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { cleanEnum, formatMoney, initials, maskContact, toNum } from './format';
+import { cleanEnum, formatMoney, getReasonLabel, initials, maskContact, toNum } from './format';
+
+describe('getReasonLabel', () => {
+  it('returns the dash when there is no reason (non-failed attempts)', () => {
+    expect(getReasonLabel(undefined, undefined)).toBe('—');
+    expect(getReasonLabel('', '')).toBe('—');
+  });
+  it('prefers the server-provided message', () => {
+    expect(getReasonLabel('liveness_failed', 'Custom server message')).toBe('Custom server message');
+  });
+  it('falls back to a friendly label for a known code', () => {
+    expect(getReasonLabel('duplicate_government_id')).toBe('Aadhaar already verified on another account');
+  });
+  it('humanizes an unknown code rather than showing "unknown"', () => {
+    expect(getReasonLabel('some_new_code')).toBe('some new code');
+  });
+});
 
 describe('cleanEnum', () => {
   it('strips 2-segment proto prefixes', () => {
