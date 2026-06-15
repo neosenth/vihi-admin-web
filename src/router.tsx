@@ -1,23 +1,26 @@
-import { Suspense, lazy, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout/app-shell';
 import { RequireAction, RequireAuth } from '@/routes/shared/guards';
 import { NotFound } from '@/routes/shared/not-found';
 import { PageSkeleton } from '@/routes/shared/page-skeleton';
+import { RouteErrorBoundary } from '@/routes/shared/route-error';
 import { LoginPage } from '@/routes/login/login-page';
+import { lazyWithReload } from '@/lib/lazy';
 import type { Action } from '@/lib/auth';
 
 // Lazy-load each page so heavy deps (Recharts, hls.js) only load with their route.
-const OverviewPage = lazy(() => import('@/routes/overview/overview-page').then((m) => ({ default: m.OverviewPage })));
-const UsersPage = lazy(() => import('@/routes/users/users-page').then((m) => ({ default: m.UsersPage })));
-const ContentPage = lazy(() => import('@/routes/content/content-page').then((m) => ({ default: m.ContentPage })));
-const GigsPage = lazy(() => import('@/routes/gigs/gigs-page').then((m) => ({ default: m.GigsPage })));
-const VerificationPage = lazy(() => import('@/routes/verification/verification-page').then((m) => ({ default: m.VerificationPage })));
-const VerificationUserPage = lazy(() =>
+// lazyWithReload auto-recovers when a stale tab requests a chunk a new deploy replaced.
+const OverviewPage = lazyWithReload('overview', () => import('@/routes/overview/overview-page').then((m) => ({ default: m.OverviewPage })));
+const UsersPage = lazyWithReload('users', () => import('@/routes/users/users-page').then((m) => ({ default: m.UsersPage })));
+const ContentPage = lazyWithReload('content', () => import('@/routes/content/content-page').then((m) => ({ default: m.ContentPage })));
+const GigsPage = lazyWithReload('gigs', () => import('@/routes/gigs/gigs-page').then((m) => ({ default: m.GigsPage })));
+const VerificationPage = lazyWithReload('verification', () => import('@/routes/verification/verification-page').then((m) => ({ default: m.VerificationPage })));
+const VerificationUserPage = lazyWithReload('verification-user', () =>
   import('@/routes/verification/verification-user-page').then((m) => ({ default: m.VerificationUserPage })),
 );
-const StaffPage = lazy(() => import('@/routes/staff/staff-page').then((m) => ({ default: m.StaffPage })));
-const AppUpdatePage = lazy(() => import('@/routes/app-update/app-update-page').then((m) => ({ default: m.AppUpdatePage })));
+const StaffPage = lazyWithReload('staff', () => import('@/routes/staff/staff-page').then((m) => ({ default: m.StaffPage })));
+const AppUpdatePage = lazyWithReload('app-update', () => import('@/routes/app-update/app-update-page').then((m) => ({ default: m.AppUpdatePage })));
 
 function page(action: Action, node: ReactNode) {
   return (
@@ -28,9 +31,10 @@ function page(action: Action, node: ReactNode) {
 }
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
+  { path: '/login', element: <LoginPage />, errorElement: <RouteErrorBoundary /> },
   {
     path: '/',
+    errorElement: <RouteErrorBoundary />,
     element: (
       <RequireAuth>
         <AppShell />
