@@ -42,6 +42,7 @@ export type Action =
   | 'gigs.view'
   | 'gigs.cancel'
   | 'verification.view'
+  | 'verification.viewEvidence'
   | 'verification.revoke'
   | 'staff.manage'
   | 'appUpdate.manage'
@@ -58,6 +59,8 @@ const CAN: Record<Action, AdminRole[]> = {
   'gigs.view': [R.OWNER, R.SUPER, R.ADMIN, R.MOD, R.SUP, R.AN],
   'gigs.cancel': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
   'verification.view': [R.OWNER, R.SUPER, R.ADMIN, R.VR, R.SUP],
+  // Raw biometric/Digio evidence — admin-tier + verification reviewer only (not Support).
+  'verification.viewEvidence': [R.OWNER, R.SUPER, R.ADMIN, R.VR],
   'verification.revoke': [R.OWNER, R.SUPER, R.ADMIN, R.VR],
   'staff.manage': [R.OWNER, R.SUPER],
   'appUpdate.manage': [R.OWNER, R.SUPER, R.ADMIN],

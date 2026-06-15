@@ -34,6 +34,7 @@ export function VerificationUserPage() {
   const selfieVerified = summary?.selfieStatus === VERIFIED;
   const aadhaarVerified = summary?.governmentIdStatus === VERIFIED;
   const canRevoke = can('verification.revoke');
+  const canViewEvidence = can('verification.viewEvidence');
 
   async function runConfirm(reason: string) {
     if (!target) return;
@@ -93,7 +94,7 @@ export function VerificationUserPage() {
           ]}
           action={
             <div className="flex flex-wrap gap-2">
-              {summary?.selfieAttemptId && (
+              {canViewEvidence && summary?.selfieAttemptId && (
                 <Button variant="secondary" size="sm" onClick={() => setEvidenceAttemptId(summary.selfieAttemptId!)}>
                   <Eye /> View evidence
                 </Button>
@@ -118,7 +119,7 @@ export function VerificationUserPage() {
           ]}
           action={
             <div className="flex flex-wrap gap-2">
-              {summary?.governmentIdAttemptId && (
+              {canViewEvidence && summary?.governmentIdAttemptId && (
                 <Button variant="secondary" size="sm" onClick={() => setEvidenceAttemptId(summary.governmentIdAttemptId!)}>
                   <Eye /> View Digio data
                 </Button>
@@ -162,7 +163,7 @@ export function VerificationUserPage() {
           data={attempts}
           loading={isLoading}
           getRowId={(a) => a.id}
-          onRowClick={(a) => setEvidenceAttemptId(a.id)}
+          onRowClick={canViewEvidence ? (a) => setEvidenceAttemptId(a.id) : undefined}
           emptyState={<EmptyState title="No attempts" description="This user has no verification attempts." />}
         />
       </div>
