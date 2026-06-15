@@ -124,11 +124,81 @@ export type VerificationAttempt = {
   reasonCode?: string;
   failureMessage?: string;
   confidenceScore?: number;
+  providerRequestId?: string;
+  providerReferenceId?: string;
   deviceId?: string;
+  geoEvidence?: GeoEvidence;
   createdAt?: Int64;
   updatedAt?: Int64;
   expiresAt?: Int64;
   completedAt?: Int64;
+};
+
+export type GeoEvidence = {
+  latitude?: number;
+  longitude?: number;
+  accuracyMeters?: number;
+  capturedAt?: Int64;
+};
+
+export type VerificationArtifactType =
+  | 'VERIFICATION_ARTIFACT_TYPE_UNSPECIFIED'
+  | 'VERIFICATION_ARTIFACT_TYPE_SELFIE_IMAGE'
+  | 'VERIFICATION_ARTIFACT_TYPE_SELFIE_VIDEO'
+  | 'VERIFICATION_ARTIFACT_TYPE_PROVIDER_REQUEST'
+  | 'VERIFICATION_ARTIFACT_TYPE_PROVIDER_RESPONSE'
+  | 'VERIFICATION_ARTIFACT_TYPE_DIGILOCKER_DOCUMENT'
+  | 'VERIFICATION_ARTIFACT_TYPE_SELFIE_BEST_FRAME'
+  | 'VERIFICATION_ARTIFACT_TYPE_LIVENESS_ANALYSIS_REPORT'
+  | 'VERIFICATION_ARTIFACT_TYPE_AADHAAR_PORTRAIT';
+
+export type VerificationArtifact = {
+  id: string;
+  artifactType: VerificationArtifactType | string;
+  contentType?: string;
+  byteSize?: Int64;
+  sha256Hex?: string;
+  /** Short-lived presigned GET URL; empty when the artifact has been purged. */
+  url?: string;
+  urlExpiresAt?: Int64;
+  deleted?: boolean;
+  createdAt?: Int64;
+  geoEvidence?: GeoEvidence;
+};
+
+export type VerificationIdentityDocument = {
+  id: string;
+  documentType?: string;
+  provider?: string;
+  status?: string;
+  countryCode?: string;
+  issuer?: string;
+  maskedIdentifier?: string;
+  displayName?: string;
+  verifiedAt?: Int64;
+  expiresAt?: Int64;
+  metadataJson?: string;
+};
+
+export type VerificationProviderEvent = {
+  id: string;
+  provider?: string;
+  eventId?: string;
+  eventType?: string;
+  status?: string;
+  error?: string;
+  /** Full provider payload exactly as received (JSON string). */
+  payloadJson?: string;
+  receivedAt?: Int64;
+  processedAt?: Int64;
+};
+
+/** Response of AdminVerificationService/GetVerificationAttempt (with evidence). */
+export type VerificationAttemptDetail = {
+  attempt?: VerificationAttempt;
+  artifacts?: VerificationArtifact[];
+  identityDocuments?: VerificationIdentityDocument[];
+  providerEvents?: VerificationProviderEvent[];
 };
 
 export type UserVerificationSummary = {

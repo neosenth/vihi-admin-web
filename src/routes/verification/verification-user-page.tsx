@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { type ColumnDef } from '@tanstack/react-table';
-import { ArrowLeft, ExternalLink, ScanFace, IdCard } from 'lucide-react';
+import { ArrowLeft, ExternalLink, ScanFace, IdCard, Eye } from 'lucide-react';
 import { useRevokeVerification, useUserVerification } from './queries';
+import { AttemptEvidenceSheet } from './attempt-evidence-sheet';
 import { useAuth } from '@/lib/auth';
 import type { UserVerificationSummary, VerificationAttempt } from '@/lib/types';
 import { cleanEnum, formatDate, formatRelative, shortId } from '@/lib/format';
@@ -28,6 +29,7 @@ export function VerificationUserPage() {
   const { can } = useAuth();
   const revoke = useRevokeVerification(userId);
   const [target, setTarget] = React.useState<RevokeTarget | null>(null);
+  const [evidenceAttemptId, setEvidenceAttemptId] = React.useState<string | null>(null);
 
   const selfieVerified = summary?.selfieStatus === VERIFIED;
   const aadhaarVerified = summary?.governmentIdStatus === VERIFIED;
@@ -90,11 +92,18 @@ export function VerificationUserPage() {
             summary?.selfieCooldownUntil ? ['Cooldown until', formatDate(summary.selfieCooldownUntil)] : ['Attempt', shortId(summary?.selfieAttemptId)],
           ]}
           action={
-            canRevoke ? (
-              <Button variant="outline" size="sm" disabled={!selfieVerified} onClick={() => setTarget('selfie')}>
-                Revoke selfie
-              </Button>
-            ) : null
+            <div className="flex flex-wrap gap-2">
+              {summary?.selfieAttemptId && (
+                <Button variant="secondary" size="sm" onClick={() => setEvidenceAttemptId(summary.selfieAttemptId!)}>
+                  <Eye /> View evidence
+                </Button>
+              )}
+              {canRevoke && (
+                <Button variant="outline" size="sm" disabled={!selfieVerified} onClick={() => setTarget('selfie')}>
+                  Revoke selfie
+                </Button>
+              )}
+            </div>
           }
         />
         <StatusCard
@@ -108,11 +117,18 @@ export function VerificationUserPage() {
             ['Attempt', shortId(summary?.governmentIdAttemptId)],
           ]}
           action={
-            canRevoke ? (
-              <Button variant="outline" size="sm" disabled={!aadhaarVerified} onClick={() => setTarget('aadhaar')}>
-                Revoke Aadhaar
-              </Button>
-            ) : null
+            <div className="flex flex-wrap gap-2">
+              {summary?.governmentIdAttemptId && (
+                <Button variant="secondary" size="sm" onClick={() => setEvidenceAttemptId(summary.governmentIdAttemptId!)}>
+                  <Eye /> View Digio data
+                </Button>
+              )}
+              {canRevoke && (
+                <Button variant="outline" size="sm" disabled={!aadhaarVerified} onClick={() => setTarget('aadhaar')}>
+                  Revoke Aadhaar
+                </Button>
+              )}
+            </div>
           }
         />
       </div>
@@ -146,9 +162,12 @@ export function VerificationUserPage() {
           data={attempts}
           loading={isLoading}
           getRowId={(a) => a.id}
+          onRowClick={(a) => setEvidenceAttemptId(a.id)}
           emptyState={<EmptyState title="No attempts" description="This user has no verification attempts." />}
         />
       </div>
+
+      <AttemptEvidenceSheet attemptId={evidenceAttemptId} onOpenChange={(v) => !v && setEvidenceAttemptId(null)} />
 
       <ConfirmDialog
         open={target !== null}

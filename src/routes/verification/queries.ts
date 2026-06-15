@@ -1,6 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagination, rpc, type PageInfo } from '@/lib/rpc';
-import type { AdminUserDetail, AdminUserIdentity, MutationReason, UserVerificationSummary, VerificationAttempt } from '@/lib/types';
+import type {
+  AdminUserDetail,
+  AdminUserIdentity,
+  MutationReason,
+  UserVerificationSummary,
+  VerificationAttempt,
+  VerificationAttemptDetail,
+} from '@/lib/types';
 
 export type AttemptListParams = {
   userId: string;
@@ -76,6 +83,20 @@ function deriveSummary(userId?: string, attempts?: VerificationAttempt[]): UserV
     governmentIdAttemptId: gov?.id,
     governmentIdType: gov?.governmentIdType,
   };
+}
+
+/** Full evidence for a single attempt: captured media, identity docs, raw provider events. */
+export function useVerificationAttemptDetail(attemptId?: string) {
+  return useQuery({
+    enabled: !!attemptId,
+    // Presigned artifact URLs expire (~15m); refetch on focus and don't cache stale.
+    staleTime: 10 * 60 * 1000,
+    queryKey: ['verification-attempt', attemptId],
+    queryFn: () =>
+      rpc<VerificationAttemptDetail>('/admin.v1.AdminVerificationService/GetVerificationAttempt', {
+        attemptId,
+      }),
+  });
 }
 
 export function useRevokeVerification(userId: string) {
