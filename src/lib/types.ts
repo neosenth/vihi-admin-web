@@ -266,6 +266,68 @@ export type AdminGig = {
   updatedAt?: Int64;
 };
 
+// ---- payments / disputes / payouts (celebrations pivot) ---------------------
+
+/**
+ * Flat admin-shaped payment (admin.v1.AdminPayment). `status`/`type`/`provider`
+ * are free-form strings the backend maps from payment.v1; int64 minor amounts
+ * arrive as protojson strings.
+ */
+export type AdminPayment = {
+  paymentId: string;
+  bookingId?: string;
+  gigId?: string;
+  payerId?: string;
+  payeeId?: string;
+  amountMinor?: Int64;
+  currency?: string;
+  type?: string;
+  status?: string;
+  provider?: string;
+  platformFeeMinor?: Int64;
+  createdAt?: Int64;
+  updatedAt?: Int64;
+};
+
+export type AdminLedgerEntry = {
+  id: string;
+  txnGroup?: string;
+  paymentId?: string;
+  account?: string;
+  direction?: string;
+  amountMinor?: Int64;
+  currency?: string;
+  entryType?: string;
+  createdAt?: Int64;
+};
+
+export type AdminPayout = {
+  payoutId: string;
+  paymentId?: string;
+  payeeId?: string;
+  grossMinor?: Int64;
+  platformFeeMinor?: Int64;
+  netMinor?: Int64;
+  currency?: string;
+  status?: string;
+  createdAt?: Int64;
+  paidOutAt?: Int64;
+};
+
+export type AdminDispute = {
+  disputeId: string;
+  paymentId?: string;
+  gigId?: string;
+  bookingId?: string;
+  raisedBy?: string;
+  status?: string;
+  reason?: string;
+  evidenceUrls?: string[];
+  resolvedBy?: string;
+  createdAt?: Int64;
+  resolvedAt?: Int64;
+};
+
 // ---- metrics ----------------------------------------------------------------
 
 export type PlatformOverview = {

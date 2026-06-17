@@ -15,6 +15,8 @@ const OverviewPage = lazyWithReload('overview', () => import('@/routes/overview/
 const UsersPage = lazyWithReload('users', () => import('@/routes/users/users-page').then((m) => ({ default: m.UsersPage })));
 const ContentPage = lazyWithReload('content', () => import('@/routes/content/content-page').then((m) => ({ default: m.ContentPage })));
 const GigsPage = lazyWithReload('gigs', () => import('@/routes/gigs/gigs-page').then((m) => ({ default: m.GigsPage })));
+const PaymentsPage = lazyWithReload('payments', () => import('@/routes/payments/payments-page').then((m) => ({ default: m.PaymentsPage })));
+const DisputesPage = lazyWithReload('disputes', () => import('@/routes/disputes/disputes-page').then((m) => ({ default: m.DisputesPage })));
 const VerificationPage = lazyWithReload('verification', () => import('@/routes/verification/verification-page').then((m) => ({ default: m.VerificationPage })));
 const VerificationUserPage = lazyWithReload('verification-user', () =>
   import('@/routes/verification/verification-user-page').then((m) => ({ default: m.VerificationUserPage })),
@@ -46,6 +48,8 @@ export const router = createBrowserRouter([
       { path: 'users', element: page('users.view', <UsersPage />) },
       { path: 'content', element: page('content.view', <ContentPage />) },
       { path: 'gigs', element: page('gigs.view', <GigsPage />) },
+      { path: 'payments', element: page('payments.view', <PaymentsPage />) },
+      { path: 'disputes', element: page('payments.view', <DisputesPage />) },
       { path: 'verification', element: page('verification.view', <VerificationPage />) },
       { path: 'verification/users/:userId', element: page('verification.view', <VerificationUserPage />) },
       { path: 'staff', element: page('staff.manage', <StaffPage />) },

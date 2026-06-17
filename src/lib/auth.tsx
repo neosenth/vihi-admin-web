@@ -41,6 +41,11 @@ export type Action =
   | 'content.moderate'
   | 'gigs.view'
   | 'gigs.cancel'
+  | 'payments.view'
+  | 'payments.resolveDispute'
+  | 'payments.forceRefund'
+  | 'payments.retryPayout'
+  | 'payments.cancelInflight'
   | 'verification.view'
   | 'verification.viewEvidence'
   | 'verification.revoke'
@@ -58,6 +63,13 @@ const CAN: Record<Action, AdminRole[]> = {
   'content.moderate': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
   'gigs.view': [R.OWNER, R.SUPER, R.ADMIN, R.MOD, R.SUP, R.AN],
   'gigs.cancel': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
+  // Payments / disputes / payouts (celebrations pivot). Support staff get view +
+  // resolve + force-refund + retry-payout; the cutover sweep is Owner/SuperAdmin.
+  'payments.view': [R.OWNER, R.SUPER, R.ADMIN, R.SUP, R.AN],
+  'payments.resolveDispute': [R.OWNER, R.SUPER, R.ADMIN, R.SUP],
+  'payments.forceRefund': [R.OWNER, R.SUPER, R.ADMIN, R.SUP],
+  'payments.retryPayout': [R.OWNER, R.SUPER, R.ADMIN, R.SUP],
+  'payments.cancelInflight': [R.OWNER, R.SUPER],
   'verification.view': [R.OWNER, R.SUPER, R.ADMIN, R.VR, R.SUP],
   // Raw biometric/Digio evidence — admin-tier + verification reviewer only (not Support).
   'verification.viewEvidence': [R.OWNER, R.SUPER, R.ADMIN, R.VR],
