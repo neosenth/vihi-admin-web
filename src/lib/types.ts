@@ -302,6 +302,37 @@ export type AdminDispute = {
   resolvedAt?: Int64;
 };
 
+// ---- catalog: service categories + provider listings ------------------------
+
+/** Curated service-catalog category (admin.v1.AdminServiceCategory). */
+export type AdminServiceCategory = {
+  categoryId: string;
+  /** Empty for top-level categories. */
+  parentId?: string;
+  slug: string;
+  name: string;
+  sortOrder?: number;
+  active?: boolean;
+};
+
+/**
+ * Provider profile summary for the moderation queue
+ * (admin.v1.AdminProviderSummary). `providerStatus` / `payoutAccountStatus`
+ * are free-form enum strings; `completedBookingsCount` arrives as a protojson
+ * int64 string.
+ */
+export type AdminProviderSummary = {
+  userId: string;
+  displayName?: string;
+  avatarUrl?: string;
+  headline?: string;
+  categoryIds?: string[];
+  providerStatus?: string;
+  payoutAccountStatus?: string;
+  avgRating?: number;
+  completedBookingsCount?: Int64;
+};
+
 // ---- metrics ----------------------------------------------------------------
 
 export type PlatformOverview = {
@@ -326,6 +357,9 @@ export type AppUpdatePolicy = {
 // ---- shared -----------------------------------------------------------------
 
 export type MutationReason = { reasonCode: string; reason: string; requestId?: string };
+
+/** Alias for the wire name (admin.v1.AdminMutationReason); identical shape. */
+export type AdminMutationReason = MutationReason;
 
 export const STAFF_ROLES: AdminRole[] = [
   'ADMIN_ROLE_SUPER_ADMIN',

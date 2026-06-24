@@ -90,6 +90,32 @@ export function disputeTone(status?: string): BadgeTone {
   }
 }
 
+/** Tone for a provider profile moderation status (free-form enum strings). */
+export function providerTone(status?: string): BadgeTone {
+  const s = (status || '').toUpperCase();
+  if (s.includes('APPROVED') || s.includes('ACTIVE') || s.includes('VERIFIED')) return 'success';
+  if (s.includes('PENDING') || s.includes('REVIEW') || s.includes('SUBMITTED')) return 'warning';
+  if (s.includes('SUSPENDED') || s.includes('REJECTED') || s.includes('BANNED') || s.includes('DISABLED')) return 'destructive';
+  return 'muted';
+}
+
+/** Tone for a provider payout-account status (free-form enum strings). */
+export function payoutAccountTone(status?: string): BadgeTone {
+  const s = (status || '').toUpperCase();
+  if (s.includes('ACTIVE') || s.includes('VERIFIED') || s.includes('ENABLED')) return 'success';
+  if (s.includes('PENDING') || s.includes('RESTRICTED') || s.includes('REVIEW')) return 'warning';
+  if (s.includes('SUSPENDED') || s.includes('DISABLED') || s.includes('REJECTED')) return 'destructive';
+  return 'muted';
+}
+
+export function ProviderStatusBadge({ status }: { status?: string }) {
+  return <Badge tone={providerTone(status)} dot>{cleanEnum(status)}</Badge>;
+}
+
+export function PayoutAccountBadge({ status }: { status?: string }) {
+  return <Badge tone={payoutAccountTone(status)} dot>{cleanEnum(status)}</Badge>;
+}
+
 export function PaymentStatusBadge({ status }: { status?: string }) {
   return <Badge tone={paymentTone(status)} dot>{cleanEnum(status)}</Badge>;
 }

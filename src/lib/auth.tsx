@@ -47,6 +47,10 @@ export type Action =
   | 'verification.view'
   | 'verification.viewEvidence'
   | 'verification.revoke'
+  | 'catalog.view'
+  | 'catalog.manage'
+  | 'providers.view'
+  | 'providers.moderate'
   | 'staff.manage'
   | 'appUpdate.manage'
   | 'audit.view';
@@ -70,6 +74,13 @@ const CAN: Record<Action, AdminRole[]> = {
   // Raw biometric/Digio evidence — admin-tier + verification reviewer only (not Support).
   'verification.viewEvidence': [R.OWNER, R.SUPER, R.ADMIN, R.VR],
   'verification.revoke': [R.OWNER, R.SUPER, R.ADMIN, R.VR],
+  // Curated service catalog + provider moderation (mirrors the admin-service
+  // AdminCatalogService per-method RequireAny rules). Viewing categories/providers
+  // is broad; category mutations are Admin+; provider moderation adds Moderator.
+  'catalog.view': [R.OWNER, R.SUPER, R.ADMIN, R.SUP, R.AN],
+  'catalog.manage': [R.OWNER, R.SUPER, R.ADMIN],
+  'providers.view': [R.OWNER, R.SUPER, R.ADMIN, R.MOD, R.SUP, R.AN],
+  'providers.moderate': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
   'staff.manage': [R.OWNER, R.SUPER],
   'appUpdate.manage': [R.OWNER, R.SUPER, R.ADMIN],
   'audit.view': [R.OWNER, R.SUPER, R.ADMIN, R.AN],

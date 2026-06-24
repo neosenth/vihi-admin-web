@@ -20,6 +20,8 @@ const VerificationPage = lazyWithReload('verification', () => import('@/routes/v
 const VerificationUserPage = lazyWithReload('verification-user', () =>
   import('@/routes/verification/verification-user-page').then((m) => ({ default: m.VerificationUserPage })),
 );
+const CatalogPage = lazyWithReload('catalog', () => import('@/routes/catalog/catalog-page').then((m) => ({ default: m.CatalogPage })));
+const ProvidersPage = lazyWithReload('providers', () => import('@/routes/providers/providers-page').then((m) => ({ default: m.ProvidersPage })));
 const StaffPage = lazyWithReload('staff', () => import('@/routes/staff/staff-page').then((m) => ({ default: m.StaffPage })));
 const AppUpdatePage = lazyWithReload('app-update', () => import('@/routes/app-update/app-update-page').then((m) => ({ default: m.AppUpdatePage })));
 
@@ -50,6 +52,8 @@ export const router = createBrowserRouter([
       { path: 'disputes', element: page('payments.view', <DisputesPage />) },
       { path: 'verification', element: page('verification.view', <VerificationPage />) },
       { path: 'verification/users/:userId', element: page('verification.view', <VerificationUserPage />) },
+      { path: 'catalog', element: page('catalog.view', <CatalogPage />) },
+      { path: 'providers', element: page('providers.view', <ProvidersPage />) },
       { path: 'staff', element: page('staff.manage', <StaffPage />) },
       { path: 'app-update', element: page('appUpdate.manage', <AppUpdatePage />) },
       { path: '*', element: <NotFound /> },
