@@ -119,9 +119,9 @@ export function UserDetail({ userId }: { userId: string }) {
               <DetailRow label="Selfie"><VerificationStatusBadge status={summary.selfieStatus} /></DetailRow>
               <DetailRow label="Aadhaar"><VerificationStatusBadge status={summary.governmentIdStatus} /></DetailRow>
               <DetailRow label="Badge">{cleanEnum(summary.badgeState)}</DetailRow>
-              <DetailRow label="Gigs as pro">
-                {summary.completedGigsAsProCount ?? 0}
-                {summary.governmentIdRequiredAfterGigs ? ` / ${summary.governmentIdRequiredAfterGigs} before Aadhaar required` : ''}
+              <DetailRow label="Services as pro">
+                {summary.completedServicesAsProCount ?? 0}
+                {summary.governmentIdRequiredAfterServices ? ` / ${summary.governmentIdRequiredAfterServices} before Aadhaar required` : ''}
               </DetailRow>
             </div>
           ) : (

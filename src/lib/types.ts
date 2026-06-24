@@ -209,9 +209,9 @@ export type UserVerificationSummary = {
   governmentIdVerifiedAt?: Int64;
   governmentIdAttemptId?: string;
   governmentIdType?: GovernmentIdType | string;
-  completedGigsAsProCount?: number;
+  completedServicesAsProCount?: number;
   governmentIdRequired?: boolean;
-  governmentIdRequiredAfterGigs?: number;
+  governmentIdRequiredAfterServices?: number;
   badgeState?: VerificationBadgeState | string;
   updatedAt?: Int64;
   selfieFailedAttemptCount?: number;

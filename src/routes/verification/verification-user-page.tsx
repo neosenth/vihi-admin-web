@@ -141,10 +141,10 @@ export function VerificationUserPage() {
               Badge: <span className="font-medium text-foreground">{cleanEnum(summary?.badgeState || 'VERIFICATION_BADGE_STATE_NONE')}</span>
             </span>
             <span className="text-muted-foreground">
-              Gigs as pro:{' '}
+              Services as pro:{' '}
               <span className="font-medium text-foreground">
-                {summary?.completedGigsAsProCount ?? 0}
-                {summary?.governmentIdRequiredAfterGigs ? ` / ${summary.governmentIdRequiredAfterGigs} before Aadhaar required` : ''}
+                {summary?.completedServicesAsProCount ?? 0}
+                {summary?.governmentIdRequiredAfterServices ? ` / ${summary.governmentIdRequiredAfterServices} before Aadhaar required` : ''}
               </span>
             </span>
           </div>
