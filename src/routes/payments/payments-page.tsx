@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { CreditCard, RefreshCw, ShieldAlert } from 'lucide-react';
-import { usePayments, useCancelInFlightGigs } from './queries';
+import { usePayments, useCancelInFlightBookings } from './queries';
 import { PaymentDetail } from './payment-detail';
 import { useAuth } from '@/lib/auth';
 import type { AdminPayment } from '@/lib/types';
@@ -140,31 +140,31 @@ export function PaymentsPage() {
 }
 
 /**
- * The celebrations-cutover sweep: cancels every in-flight gig in one shot.
+ * The cutover sweep: cancels every in-flight booking in one shot.
  * Owner/SuperAdmin only (gated by the caller). Destructive + double-confirmed
  * via a required reason.
  */
 function CancelInFlightControl() {
   const [open, setOpen] = React.useState(false);
-  const cancel = useCancelInFlightGigs();
+  const cancel = useCancelInFlightBookings();
 
   async function run(reason: string) {
     const res = await cancel.mutateAsync({ reason });
     const n = Number(res.cancelledCount ?? 0);
-    toast.success(`Cancelled ${n} in-flight gig${n === 1 ? '' : 's'}`);
+    toast.success(`Cancelled ${n} in-flight booking${n === 1 ? '' : 's'}`);
   }
 
   return (
     <>
       <Button variant="destructive" onClick={() => setOpen(true)}>
-        <ShieldAlert /> Cancel in-flight gigs
+        <ShieldAlert /> Cancel in-flight bookings
       </Button>
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Cancel all in-flight gigs"
-        description="This cancels every open and hired gig across the platform (celebrations cutover sweep). This cannot be undone."
-        confirmLabel="Cancel all in-flight gigs"
+        title="Cancel all in-flight bookings"
+        description="This cancels every open and in-progress booking across the platform (cutover sweep). This cannot be undone."
+        confirmLabel="Cancel all in-flight bookings"
         destructive
         requireReason
         onConfirm={run}

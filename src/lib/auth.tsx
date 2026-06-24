@@ -39,8 +39,6 @@ export type Action =
   | 'users.revealContact'
   | 'content.view'
   | 'content.moderate'
-  | 'gigs.view'
-  | 'gigs.cancel'
   | 'payments.view'
   | 'payments.resolveDispute'
   | 'payments.forceRefund'
@@ -61,8 +59,6 @@ const CAN: Record<Action, AdminRole[]> = {
   'users.revealContact': [R.OWNER, R.SUPER, R.SUP],
   'content.view': [R.OWNER, R.SUPER, R.ADMIN, R.MOD, R.SUP, R.AN],
   'content.moderate': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
-  'gigs.view': [R.OWNER, R.SUPER, R.ADMIN, R.MOD, R.SUP, R.AN],
-  'gigs.cancel': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
   // Payments / disputes / payouts (celebrations pivot). Support staff get view +
   // resolve + force-refund + retry-payout; the cutover sweep is Owner/SuperAdmin.
   'payments.view': [R.OWNER, R.SUPER, R.ADMIN, R.SUP, R.AN],

@@ -77,7 +77,6 @@ export type AdminUserDetail = {
   user: InternalUser;
   verificationSummary?: UserVerificationSummary;
   contentCount?: Int64;
-  gigCount?: Int64;
 };
 
 /** Display-only user identity attached to admin list responses (creator/client/subject). */
@@ -243,29 +242,6 @@ export type AdminContent = {
   updatedAt?: Int64;
 };
 
-// ---- gigs -------------------------------------------------------------------
-
-export type GigStatus =
-  | 'GIG_STATUS_OPEN'
-  | 'GIG_STATUS_HIRED'
-  | 'GIG_STATUS_COMPLETED'
-  | 'GIG_STATUS_CANCELLED'
-  | 'GIG_STATUS_EXPIRED';
-
-export type AdminGig = {
-  gigId: string;
-  contentId: string;
-  clientId: string;
-  title: string;
-  status: GigStatus | string;
-  currency: string;
-  estimatedPrice?: Int64;
-  acceptedPrice?: Int64;
-  thumbnailUrl?: string;
-  createdAt?: Int64;
-  updatedAt?: Int64;
-};
-
 // ---- payments / disputes / payouts (celebrations pivot) ---------------------
 
 /**
@@ -276,7 +252,6 @@ export type AdminGig = {
 export type AdminPayment = {
   paymentId: string;
   bookingId?: string;
-  gigId?: string;
   payerId?: string;
   payeeId?: string;
   amountMinor?: Int64;
@@ -317,7 +292,6 @@ export type AdminPayout = {
 export type AdminDispute = {
   disputeId: string;
   paymentId?: string;
-  gigId?: string;
   bookingId?: string;
   raisedBy?: string;
   status?: string;
@@ -335,7 +309,6 @@ export type PlatformOverview = {
   newUsers24h?: Int64;
   bannedUsers?: Int64;
   contentPosts24h?: Int64;
-  gigPosts24h?: Int64;
   pendingVerificationAttempts?: Int64;
 };
 

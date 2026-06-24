@@ -21,21 +21,6 @@ async function distribution(path: string, field: string, categories: [string, st
   return results.filter((s) => s.value > 0);
 }
 
-export function useGigDistribution() {
-  return useQuery({
-    queryKey: ['dist', 'gigs'],
-    staleTime: 60_000,
-    queryFn: () =>
-      distribution('/admin.v1.AdminGigService/ListGigs', 'status', [
-        ['GIG_STATUS_OPEN', 'Open'],
-        ['GIG_STATUS_HIRED', 'Hired'],
-        ['GIG_STATUS_COMPLETED', 'Completed'],
-        ['GIG_STATUS_CANCELLED', 'Cancelled'],
-        ['GIG_STATUS_EXPIRED', 'Expired'],
-      ]),
-  });
-}
-
 export function useContentDistribution() {
   return useQuery({
     queryKey: ['dist', 'content'],

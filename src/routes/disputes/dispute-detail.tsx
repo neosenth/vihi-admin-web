@@ -62,15 +62,6 @@ export function DisputeDetail({
                 '—'
               )}
             </DetailRow>
-            <DetailRow label="Gig">
-              {dispute.gigId ? (
-                <Button asChild variant="link" size="sm" className="h-auto p-0">
-                  <Link to={`/gigs?selected=${dispute.gigId}`}>View gig →</Link>
-                </Button>
-              ) : (
-                '—'
-              )}
-            </DetailRow>
             <DetailRow label="Booking"><IdValue value={dispute.bookingId} /></DetailRow>
             <DetailRow label="Raised by">{raiser?.username ? `@${raiser.username}` : <IdValue value={dispute.raisedBy} />}</DetailRow>
             <DetailRow label="Created">{formatDate(dispute.createdAt)}</DetailRow>

@@ -5,7 +5,7 @@
 /*
  * ViHi Console design tokens.
  * Neutral zinc surface + teal primary accent, with a permanently dark sidebar.
- * Light + dark themes. Status colors map to verification / moderation / gig states.
+ * Light + dark themes. Status colors map to verification / moderation / payment states.
  */
 :root {
   --radius: 0.625rem;

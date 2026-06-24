@@ -59,7 +59,6 @@ const ENUM_PREFIXES = [
   'CONTENT_VISIBILITY_',
   'CONTENT_STATE_',
   'CONTENT_TYPE_',
-  'GIG_STATUS_',
   'STAFF_STATUS_',
   'ADMIN_ROLE_',
   'USER_ROLE_',
@@ -114,7 +113,7 @@ export function getReasonLabel(reasonCode?: string, failureMessage?: string): st
   return '—';
 }
 
-/** Last segment of a proto enum, lowercased: "GIG_STATUS_OPEN" -> "open". */
+/** Last segment of a proto enum, lowercased: "STAFF_STATUS_ACTIVE" -> "active". */
 export function enumLabel(value?: string): string {
   if (!value) return 'unknown';
   const cleaned = cleanEnum(value);

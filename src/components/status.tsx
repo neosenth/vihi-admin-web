@@ -38,22 +38,6 @@ export function moderationTone(state?: string): BadgeTone {
   }
 }
 
-export function gigTone(status?: string): BadgeTone {
-  switch (status) {
-    case 'GIG_STATUS_OPEN':
-      return 'info';
-    case 'GIG_STATUS_HIRED':
-      return 'primary';
-    case 'GIG_STATUS_COMPLETED':
-      return 'success';
-    case 'GIG_STATUS_CANCELLED':
-      return 'destructive';
-    case 'GIG_STATUS_EXPIRED':
-      return 'muted';
-    default:
-      return 'muted';
-  }
-}
 
 export function contentStateTone(state?: string): BadgeTone {
   switch (state) {
@@ -125,10 +109,6 @@ export function VerificationStatusBadge({ status }: { status?: string }) {
 
 export function ModerationBadge({ state }: { state?: string }) {
   return <Badge tone={moderationTone(state)} dot>{cleanEnum(state)}</Badge>;
-}
-
-export function GigStatusBadge({ status }: { status?: string }) {
-  return <Badge tone={gigTone(status)} dot>{cleanEnum(status)}</Badge>;
 }
 
 /** Derive a user's effective account state. */

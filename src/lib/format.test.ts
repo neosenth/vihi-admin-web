@@ -20,7 +20,7 @@ describe('getReasonLabel', () => {
 describe('cleanEnum', () => {
   it('strips 2-segment proto prefixes', () => {
     expect(cleanEnum('VERIFICATION_STATUS_VERIFIED')).toBe('verified');
-    expect(cleanEnum('GIG_STATUS_OPEN')).toBe('open');
+    expect(cleanEnum('STAFF_STATUS_ACTIVE')).toBe('active');
     expect(cleanEnum('USER_ROLE_SUPER_ADMIN')).toBe('super admin');
     expect(cleanEnum('CONTENT_TYPE_VIDEO_POST')).toBe('video post');
   });

@@ -135,10 +135,6 @@ export function UserDetail({ userId }: { userId: string }) {
               <div className="text-xs text-muted-foreground">Content</div>
               <div className="text-xl font-semibold">{detail?.contentCount != null ? formatNumber(detail.contentCount) : '—'}</div>
             </Link>
-            <Link to={`/gigs?user=${user.id}`} className="rounded-lg border bg-card p-3 transition-colors hover:border-primary/40">
-              <div className="text-xs text-muted-foreground">Gigs</div>
-              <div className="text-xl font-semibold">{detail?.gigCount != null ? formatNumber(detail.gigCount) : '—'}</div>
-            </Link>
           </div>
         </DetailSection>
       </SheetBody>

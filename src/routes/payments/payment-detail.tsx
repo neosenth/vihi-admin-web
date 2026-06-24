@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { Link } from 'react-router-dom';
 import { RotateCw, Undo2 } from 'lucide-react';
 import { usePaymentActions, usePaymentDetail } from './queries';
 import { useAuth } from '@/lib/auth';
@@ -68,15 +67,6 @@ export function PaymentDetail({ paymentId }: { paymentId: string }) {
           <div className="divide-y">
             <DetailRow label="Payment ID"><IdValue value={payment.paymentId} /></DetailRow>
             <DetailRow label="Booking"><IdValue value={payment.bookingId} /></DetailRow>
-            <DetailRow label="Gig">
-              {payment.gigId ? (
-                <Button asChild variant="link" size="sm" className="h-auto p-0">
-                  <Link to={`/gigs?selected=${payment.gigId}`}>View gig →</Link>
-                </Button>
-              ) : (
-                '—'
-              )}
-            </DetailRow>
             <DetailRow label="Payer"><IdValue value={payment.payerId} /></DetailRow>
             <DetailRow label="Payee"><IdValue value={payment.payeeId} /></DetailRow>
             <DetailRow label="Provider">{payment.provider || '—'}</DetailRow>

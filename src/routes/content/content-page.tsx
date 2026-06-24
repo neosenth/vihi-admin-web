@@ -127,7 +127,6 @@ export function ContentPage() {
           options={[
             ['all', 'All types'],
             ['video_post', 'Video post'],
-            ['gig_post', 'Gig post'],
           ]}
         />
         <FilterSelect

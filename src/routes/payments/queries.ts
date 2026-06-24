@@ -65,18 +65,19 @@ export function usePaymentActions(paymentId?: string) {
   return { forceRefund, retryPayout };
 }
 
-// ---- platform operations: the celebrations cutover sweep --------------------
+// ---- platform operations: the cutover sweep ---------------------------------
 
-export function useCancelInFlightGigs() {
+export function useCancelInFlightBookings() {
   const qc = useQueryClient();
   return useMutation({
+    // AdminPaymentService.CancelInFlightBookings cancels in-flight bookings
+    // (booking/v1 served by gig-service).
     mutationFn: (v: { reason: string }) =>
-      rpc<{ cancelledCount?: string | number }>(`${SVC}/CancelInFlightGigs`, {
+      rpc<{ cancelledCount?: string | number }>(`${SVC}/CancelInFlightBookings`, {
         reason: mkReason(v.reason, 'cutover_cancel'),
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['payments'] });
-      qc.invalidateQueries({ queryKey: ['gigs'] });
     },
   });
 }
