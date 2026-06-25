@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ImageOff, Images, Pencil, Plus, PowerOff, RefreshCw } from 'lucide-react';
 import { useBannerActions, useHomeBanners, type BannerInput } from './queries';
 import { BannerDialog } from './banner-dialog';
+import { PreviewableImage } from './image-preview';
 import type { AdminHomeBanner } from '@/lib/types';
 import { useAuth } from '@/lib/auth';
 import { formatNumber, toNum } from '@/lib/format';
@@ -126,7 +127,11 @@ function BannerRow({
     <div className="flex items-center gap-3 px-4 py-3">
       <div className="h-12 w-16 shrink-0 overflow-hidden rounded border bg-muted">
         {banner.imageUrl ? (
-          <img src={banner.imageUrl} alt="" className="h-full w-full object-cover" />
+          <PreviewableImage
+            src={banner.imageUrl}
+            className="h-full w-full object-cover"
+            title={`${banner.placement} banner`}
+          />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-muted-foreground">
             <ImageOff className="size-4" />

@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { CornerDownRight, FolderTree, Pencil, Plus, PowerOff, RefreshCw } from 'lucide-react';
+import { CornerDownRight, FolderTree, ImageOff, Pencil, Plus, PowerOff, RefreshCw } from 'lucide-react';
 import { useCategoryActions, useServiceCategories, type CategoryInput } from './queries';
 import { CategoryDialog } from './category-dialog';
+import { PreviewableImage } from './image-preview';
 import type { AdminServiceCategory } from '@/lib/types';
 import { useAuth } from '@/lib/auth';
 import { formatNumber, toNum } from '@/lib/format';
@@ -159,6 +160,15 @@ function CategoryRow({
   return (
     <div className="flex items-center gap-3 px-4 py-3">
       {nested && <CornerDownRight className="size-4 shrink-0 text-muted-foreground" />}
+      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-muted">
+        {category.imageUrl ? (
+          <PreviewableImage src={category.imageUrl} className="h-full w-full object-cover" title={category.name} />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+            <ImageOff className="size-4" />
+          </div>
+        )}
+      </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate font-medium">{category.name}</span>

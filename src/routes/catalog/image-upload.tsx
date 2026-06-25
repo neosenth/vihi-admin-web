@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { getCroppedBlob, type PixelCrop } from './crop-image';
+import { PreviewableImage, toProxyPreview } from './image-preview';
 import { uploadCatalogImage } from './queries';
 
 /**
@@ -28,22 +29,6 @@ export const IMAGE_SPECS = {
   bannerHero: { aspect: 5 / 4, outputWidth: 1100, outputHeight: 880, label: '5:4' },
   bannerPromo: { aspect: 5 / 2, outputWidth: 1250, outputHeight: 500, label: '5:2' },
 } satisfies Record<string, ImageSpec>;
-
-/**
- * Turn any stored image URL into a same-origin /cdn preview path. List/get
- * responses already arrive as `/cdn/...`; a freshly-confirmed upload is an
- * absolute CDN URL (token-gated, so it can't render directly in the console) —
- * map it to `/cdn/<key>` so the proxy injects a token.
- */
-function toProxyPreview(url?: string): string | undefined {
-  if (!url) return undefined;
-  if (url.startsWith('/cdn/')) return url;
-  try {
-    return '/cdn' + new URL(url).pathname;
-  } catch {
-    return url;
-  }
-}
 
 /**
  * Curated-image picker. On file select it opens a crop modal that enforces the
@@ -117,7 +102,7 @@ export function ImageUpload({
           style={{ width: 64, height: 64 / activeSpec.aspect }}
         >
           {preview ? (
-            <img src={preview} alt="" className="h-full w-full object-cover" />
+            <PreviewableImage src={preview} className="h-full w-full object-cover" title={label} />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
               None
