@@ -35,6 +35,14 @@ export function LoginPage() {
     if (status === 'authenticated') navigate('/overview', { replace: true });
   }, [status, navigate]);
 
+  // Move focus to the code field once the TOTP step is interactable. (The input
+  // can't use autoFocus: it stays mounted across steps, so autoFocus — which
+  // only fires on mount — would never re-trigger when the challenge appears.)
+  const codeReady = !!challenge && (challenge.totpEnrolled || !!challenge.enrollment);
+  React.useEffect(() => {
+    if (codeReady) codeRef.current?.focus();
+  }, [codeReady]);
+
   async function start(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -92,12 +100,25 @@ export function LoginPage() {
     }
   }
 
+  // One stable form for both steps. The email + password fields stay mounted
+  // (only visually hidden on the TOTP step) so password managers always have a
+  // proper username/current-password target and never fill the saved password
+  // into the one-time-code field. See web.dev "Sign-in form best practices".
   return (
     <AuthShell>
-      {!challenge ? (
-        <form onSubmit={start} className="space-y-4">
+      <form onSubmit={challenge ? complete : start} className="space-y-4">
+        <div className={challenge ? 'sr-only' : 'space-y-4'} aria-hidden={challenge ? true : undefined}>
           <Field label="Email">
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required autoFocus />
+            <Input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              autoComplete="username"
+              required={!challenge}
+              autoFocus={!challenge}
+              tabIndex={challenge ? -1 : undefined}
+              readOnly={!!challenge}
+            />
           </Field>
           <Field label="Password">
             <Input
@@ -105,70 +126,74 @@ export function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               type="password"
               autoComplete="current-password"
-              required
+              required={!challenge}
+              tabIndex={challenge ? -1 : undefined}
+              readOnly={!!challenge}
             />
           </Field>
+        </div>
+
+        {!challenge ? (
           <Button type="submit" className="w-full" disabled={busy}>
             {busy ? 'Checking…' : 'Continue'}
           </Button>
-        </form>
-      ) : (
-        <form onSubmit={complete} className="space-y-4">
-          {!challenge.totpEnrolled && (
-            <div className="rounded-lg border bg-muted/40 p-4 text-center">
-              {!challenge.enrollment ? (
-                <>
-                  <p className="mb-3 text-sm text-muted-foreground">
-                    Set up an authenticator app to secure your account.
-                  </p>
-                  <Button type="button" variant="outline" onClick={enroll} disabled={busy}>
-                    Set up authenticator
-                  </Button>
-                </>
-              ) : (
-                <div className="flex flex-col items-center gap-3">
-                  <div className="rounded-lg bg-white p-3">
-                    <QRCodeSVG value={challenge.enrollment.totpUri} size={148} />
+        ) : (
+          <>
+            {!challenge.totpEnrolled && (
+              <div className="rounded-lg border bg-muted/40 p-4 text-center">
+                {!challenge.enrollment ? (
+                  <>
+                    <p className="mb-3 text-sm text-muted-foreground">
+                      Set up an authenticator app to secure your account.
+                    </p>
+                    <Button type="button" variant="outline" onClick={enroll} disabled={busy}>
+                      Set up authenticator
+                    </Button>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="rounded-lg bg-white p-3">
+                      <QRCodeSVG value={challenge.enrollment.totpUri} size={148} />
+                    </div>
+                    <code className="break-all rounded bg-muted px-2 py-1 text-xs">{challenge.enrollment.secretDisplay}</code>
                   </div>
-                  <code className="break-all rounded bg-muted px-2 py-1 text-xs">{challenge.enrollment.secretDisplay}</code>
-                </div>
-              )}
-            </div>
-          )}
-          <Field label="Authenticator code">
-            <Input
-              ref={codeRef}
-              id="totp"
-              name="totp"
-              defaultValue=""
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={6}
-              placeholder="123456"
-              autoFocus
-              required
-              autoCorrect="off"
-              spellCheck={false}
-              aria-label="Authenticator code"
-            />
-          </Field>
-          <Button type="submit" className="w-full" disabled={busy || (!challenge.totpEnrolled && !challenge.enrollment)}>
-            {busy ? 'Verifying…' : 'Sign in'}
-          </Button>
-          <button
-            type="button"
-            className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              setChallenge(null);
-              setError('');
-            }}
-          >
-            Start again
-          </button>
-        </form>
-      )}
+                )}
+              </div>
+            )}
+            <Field label="Authenticator code">
+              <Input
+                ref={codeRef}
+                id="totp"
+                name="totp"
+                defaultValue=""
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
+                placeholder="123456"
+                required
+                autoCorrect="off"
+                spellCheck={false}
+                aria-label="Authenticator code"
+              />
+            </Field>
+            <Button type="submit" className="w-full" disabled={busy || (!challenge.totpEnrolled && !challenge.enrollment)}>
+              {busy ? 'Verifying…' : 'Sign in'}
+            </Button>
+            <button
+              type="button"
+              className="w-full text-center text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                setChallenge(null);
+                setError('');
+              }}
+            >
+              Start again
+            </button>
+          </>
+        )}
+      </form>
       {error && <p className="mt-4 text-center text-sm text-destructive">{error}</p>}
     </AuthShell>
   );
