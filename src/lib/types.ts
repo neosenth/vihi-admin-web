@@ -313,6 +313,33 @@ export type AdminServiceCategory = {
   name: string;
   sortOrder?: number;
   active?: boolean;
+  /** Icon token (scissors / sparkle / droplet / brush). */
+  icon?: string;
+  /** Curated image; on read this is a same-origin /cdn proxy path. */
+  imageUrl?: string;
+  tagline?: string;
+  /** INSTANT_SLOT (default) | ''. */
+  bookingStyle?: string;
+};
+
+/** Backend-controlled home-screen banner (admin.v1.AdminHomeBanner). */
+export type AdminHomeBanner = {
+  bannerId: string;
+  /** Slot key, e.g. "HERO" | "PROMO". */
+  placement: string;
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+  /** Curated image; on read this is a same-origin /cdn proxy path. */
+  imageUrl?: string;
+  ctaLabel?: string;
+  ctaDeeplink?: string;
+  priceHint?: string;
+  sortOrder?: number;
+  active?: boolean;
+  /** Unix seconds; 0 = no bound. */
+  startsAt?: number;
+  endsAt?: number;
 };
 
 /**

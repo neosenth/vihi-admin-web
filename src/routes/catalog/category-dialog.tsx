@@ -9,8 +9,12 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ImageUpload } from './image-upload';
 
 const NO_PARENT = '__none__';
+
+/** Icon tokens the Flutter client knows how to render (iconForToken). */
+const ICON_TOKENS = ['scissors', 'sparkle', 'droplet', 'brush'] as const;
 
 /** Slugify a name as a convenience default (lowercase, dashes). */
 function slugify(value: string): string {
@@ -43,6 +47,12 @@ export function CategoryDialog({
   const [parentId, setParentId] = React.useState<string>(NO_PARENT);
   const [sortOrder, setSortOrder] = React.useState('0');
   const [active, setActive] = React.useState(true);
+  const [icon, setIcon] = React.useState('');
+  const [tagline, setTagline] = React.useState('');
+  const [bookingStyle, setBookingStyle] = React.useState('INSTANT_SLOT');
+  // Empty unless a new image was uploaded this session; empty preserves the
+  // curated image on save (booking-service COALESCEs it).
+  const [imageUrl, setImageUrl] = React.useState('');
   const [reason, setReason] = React.useState('');
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -55,6 +65,10 @@ export function CategoryDialog({
     setParentId(category?.parentId || NO_PARENT);
     setSortOrder(String(toNum(category?.sortOrder)));
     setActive(category?.active ?? true);
+    setIcon(category?.icon ?? '');
+    setTagline(category?.tagline ?? '');
+    setBookingStyle(category?.bookingStyle || 'INSTANT_SLOT');
+    setImageUrl('');
     setReason('');
     setError('');
     setSubmitting(false);
@@ -85,6 +99,10 @@ export function CategoryDialog({
           name: name.trim(),
           sortOrder: Number(sortOrder) || 0,
           active,
+          icon: icon || undefined,
+          tagline: tagline.trim() || undefined,
+          bookingStyle: bookingStyle || undefined,
+          imageUrl: imageUrl || undefined,
         },
         reason.trim(),
       );
@@ -156,6 +174,45 @@ export function CategoryDialog({
               </div>
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-icon">Icon</Label>
+              <Select value={icon || NO_PARENT} onValueChange={(v) => setIcon(v === NO_PARENT ? '' : v)}>
+                <SelectTrigger id="cat-icon">
+                  <SelectValue placeholder="None" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_PARENT}>None</SelectItem>
+                  {ICON_TOKENS.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-style">Booking style</Label>
+              <Select value={bookingStyle} onValueChange={setBookingStyle}>
+                <SelectTrigger id="cat-style">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="INSTANT_SLOT">Instant slot</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="cat-tagline">Tagline</Label>
+            <Input
+              id="cat-tagline"
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              placeholder="e.g. Bridal · Party"
+            />
+          </div>
+          <ImageUpload purpose="category" label="Category image" initialPreview={category?.imageUrl} onUploaded={setImageUrl} />
           <div className="space-y-1.5">
             <Label htmlFor="cat-reason">Reason</Label>
             <Textarea
