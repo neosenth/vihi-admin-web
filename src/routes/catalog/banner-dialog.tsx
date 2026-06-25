@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ImageUpload } from './image-upload';
+import { ImageUpload, IMAGE_SPECS } from './image-upload';
 
 /** Home-screen slots the Flutter client renders. */
 const PLACEMENTS = ['HERO', 'PROMO'] as const;
@@ -157,7 +157,13 @@ export function BannerDialog({
               </div>
             </div>
           </div>
-          <ImageUpload purpose="banner" label="Banner image" initialPreview={banner?.imageUrl} onUploaded={setImageUrl} />
+          <ImageUpload
+            purpose="banner"
+            spec={placement === 'PROMO' ? IMAGE_SPECS.bannerPromo : IMAGE_SPECS.bannerHero}
+            label="Banner image"
+            initialPreview={banner?.imageUrl}
+            onUploaded={setImageUrl}
+          />
           <div className="space-y-1.5">
             <Label htmlFor="ban-reason">Reason</Label>
             <Textarea

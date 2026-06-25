@@ -69,6 +69,33 @@ export async function rpc<TResponse, TRequest extends object = object>(
   return data as TResponse;
 }
 
+/**
+ * POST a multipart form to a same-origin admin endpoint (e.g. the catalog image
+ * upload proxy). Reuses the ambient bearer token + 401 handling, but sends
+ * `FormData` instead of JSON so the browser sets the multipart boundary. Used
+ * for binary uploads that can't go through the JSON `rpc()` helper.
+ */
+export async function uploadMultipart<TResponse>(path: string, form: FormData): Promise<TResponse> {
+  const headers: Record<string, string> = {};
+  if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers, // no Content-Type: the browser adds it with the multipart boundary
+    body: form,
+  });
+
+  const text = await response.text();
+  const data = text ? safeJson(text) : {};
+
+  if (!response.ok) {
+    if (response.status === 401) unauthorizedHandler?.();
+    const message = typeof data?.message === 'string' ? data.message : `Upload failed (${response.status})`;
+    throw new ApiError(message, response.status, data?.code);
+  }
+  return data as TResponse;
+}
+
 function safeJson(text: string): any {
   try {
     return JSON.parse(text);

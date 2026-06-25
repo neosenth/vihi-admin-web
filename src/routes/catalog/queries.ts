@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { rpc, type PageInfo } from '@/lib/rpc';
+import { rpc, uploadMultipart, type PageInfo } from '@/lib/rpc';
 import type { AdminHomeBanner, AdminServiceCategory, MutationReason } from '@/lib/types';
 
 const SVC = '/admin.v1.AdminCatalogService';
@@ -69,41 +69,25 @@ export function useCategoryActions() {
   return { upsert, deactivate };
 }
 
-// ---- Curated image upload (presigned PUT to R2) ---------------------------
-
-type InitiateUploadResp = {
-  uploadUrl: string;
-  headers?: Record<string, string>;
-  uploadId: string;
-  expiresAt?: number;
-};
+// ---- Curated image upload (same-origin proxy → R2) ------------------------
 
 /**
- * Uploads a curated image and returns the canonical CDN URL to persist.
- * Three steps: Initiate (presign) → raw PUT straight to R2 → Confirm (verify +
- * CDN URL). The binary PUT goes directly to R2, NOT through the JSON `rpc()`
- * helper. `purpose` is "category" | "banner".
+ * Uploads an already-cropped curated image and returns the canonical CDN URL to
+ * persist. The (cropped) blob is POSTed to the admin-service same-origin upload
+ * proxy, which runs the R2 presigned-PUT flow server-side (Initiate → PUT →
+ * Confirm). The browser never PUTs cross-origin to R2 — that fails CORS from the
+ * internal console origin. `purpose` is "category" | "banner".
  */
-export async function uploadCatalogImage(file: File, purpose: 'category' | 'banner'): Promise<string> {
-  const init = await rpc<InitiateUploadResp>(`${SVC}/InitiateCatalogMediaUpload`, {
-    filename: file.name,
-    contentType: file.type,
-    fileSize: file.size,
-    purpose,
-    reason: mkReason(`upload ${purpose} image`),
-  });
-  const putResp = await fetch(init.uploadUrl, {
-    method: 'PUT',
-    headers: { ...(init.headers ?? {}), 'Content-Type': file.type },
-    body: file,
-  });
-  if (!putResp.ok) {
-    throw new Error(`Image upload failed (${putResp.status})`);
-  }
-  const confirm = await rpc<{ imageUrl: string }>(`${SVC}/ConfirmCatalogMediaUpload`, {
-    uploadId: init.uploadId,
-  });
-  return confirm.imageUrl;
+export async function uploadCatalogImage(
+  blob: Blob,
+  purpose: 'category' | 'banner',
+  filename = 'image.jpg',
+): Promise<string> {
+  const form = new FormData();
+  form.append('purpose', purpose);
+  form.append('file', blob, filename);
+  const res = await uploadMultipart<{ imageUrl: string }>('/catalog-media/upload', form);
+  return res.imageUrl;
 }
 
 // ---- Home banners (CMS) ---------------------------------------------------
