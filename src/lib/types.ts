@@ -364,6 +364,7 @@ export type AdminProviderSummary = {
   providerStatus?: string; // none | onboarding | pending | live | suspended
   payoutAccountStatus?: string;
   avgRating?: number;
+  totalReviews?: number;
   completedBookingsCount?: Int64;
   serviceArea?: ProviderServiceArea;
   bioLong?: string;

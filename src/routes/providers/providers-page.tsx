@@ -98,6 +98,9 @@ export function ProvidersPage() {
             <span className="inline-flex items-center gap-1">
               <Star className="size-3.5 text-warning" />
               {toNum(row.original.avgRating).toFixed(2)}
+              {toNum(row.original.totalReviews) > 0 && (
+                <span className="text-muted-foreground">({formatNumber(row.original.totalReviews)})</span>
+              )}
             </span>
           ) : (
             <span className="text-muted-foreground">—</span>

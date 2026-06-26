@@ -131,6 +131,11 @@ export function ProviderDetail({
               <span className="inline-flex items-center gap-1">
                 <Star className="size-3.5 text-warning" />
                 {toNum(provider.avgRating) > 0 ? toNum(provider.avgRating).toFixed(2) : '—'}
+                {toNum(provider.totalReviews) > 0 && (
+                  <span className="text-muted-foreground">
+                    ({formatNumber(provider.totalReviews)} review{toNum(provider.totalReviews) === 1 ? '' : 's'})
+                  </span>
+                )}
               </span>
             </DetailRow>
             <DetailRow label="Completed bookings">{formatNumber(provider.completedBookingsCount)}</DetailRow>
