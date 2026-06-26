@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { rpc, uploadMultipart, type PageInfo } from '@/lib/rpc';
-import type { AdminHomeBanner, AdminServiceCategory, CatalogItem, MutationReason } from '@/lib/types';
+import type { AdminHomeBanner, AdminServedArea, AdminServiceCategory, CatalogItem, MutationReason } from '@/lib/types';
 
 const SVC = '/admin.v1.AdminCatalogService';
 
@@ -112,11 +112,11 @@ export function useCatalogItemActions(subcategoryId?: string) {
  * persist. The (cropped) blob is POSTed to the admin-service same-origin upload
  * proxy, which runs the R2 presigned-PUT flow server-side (Initiate → PUT →
  * Confirm). The browser never PUTs cross-origin to R2 — that fails CORS from the
- * internal console origin. `purpose` is "category" | "banner".
+ * internal console origin. `purpose` is "category" | "banner" | "city".
  */
 export async function uploadCatalogImage(
   blob: Blob,
-  purpose: 'category' | 'banner',
+  purpose: 'category' | 'banner' | 'city',
   filename = 'image.jpg',
 ): Promise<string> {
   const form = new FormData();
@@ -184,6 +184,65 @@ export function useBannerActions() {
       rpc<{ banner: AdminHomeBanner }>(`${SVC}/DeactivateHomeBanner`, {
         bannerId: v.bannerId,
         reason: mkReason(v.reason, 'home_banner_management'),
+      }),
+    onSuccess: invalidate,
+  });
+
+  return { upsert, deactivate };
+}
+
+// ---- Served areas / serviceable cities (CMS) ------------------------------
+
+/** Editable served-area fields sent on upsert (id omitted = create). */
+export type ServedAreaInput = {
+  id?: string;
+  city: string;
+  displayName?: string;
+  imageUrl?: string;
+  tagline?: string;
+  centerLat: number;
+  centerLng: number;
+  radiusKm: number;
+  sortOrder: number;
+  active: boolean;
+};
+
+export function useServedAreas() {
+  return useQuery({
+    queryKey: ['servedAreas'],
+    queryFn: () => rpc<{ areas: AdminServedArea[] }>(`${SVC}/ListServedAreas`, {}),
+  });
+}
+
+export function useServedAreaActions() {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ['servedAreas'] });
+
+  const upsert = useMutation({
+    mutationFn: (v: { area: ServedAreaInput; reason: string }) =>
+      rpc<{ area: AdminServedArea }>(`${SVC}/UpsertServedArea`, {
+        area: {
+          id: v.area.id || undefined,
+          city: v.area.city,
+          displayName: v.area.displayName || undefined,
+          imageUrl: v.area.imageUrl || undefined,
+          tagline: v.area.tagline || undefined,
+          centerLat: v.area.centerLat,
+          centerLng: v.area.centerLng,
+          radiusKm: v.area.radiusKm,
+          sortOrder: v.area.sortOrder,
+          active: v.area.active,
+        },
+        reason: mkReason(v.reason, 'served_area_management'),
+      }),
+    onSuccess: invalidate,
+  });
+
+  const deactivate = useMutation({
+    mutationFn: (v: { id: string; reason: string }) =>
+      rpc<{ area: AdminServedArea }>(`${SVC}/DeactivateServedArea`, {
+        id: v.id,
+        reason: mkReason(v.reason, 'served_area_management'),
       }),
     onSuccess: invalidate,
   });

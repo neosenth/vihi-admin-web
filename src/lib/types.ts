@@ -343,6 +343,25 @@ export type AdminHomeBanner = {
 };
 
 /**
+ * Serviceable city / served area (admin.v1.AdminServedArea). Authors the city
+ * cards on the app's first-launch location picker; coverage is a circle
+ * (center + radius_km).
+ */
+export type AdminServedArea = {
+  id: string;
+  city: string;
+  displayName?: string;
+  /** Curated city-card image; on read this is a same-origin /cdn proxy path. */
+  imageUrl?: string;
+  tagline?: string;
+  centerLat?: number;
+  centerLng?: number;
+  radiusKm?: number;
+  sortOrder?: number;
+  active?: boolean;
+};
+
+/**
  * Provider profile summary for the moderation queue
  * (admin.v1.AdminProviderSummary). `providerStatus` / `payoutAccountStatus`
  * are free-form enum strings; `completedBookingsCount` arrives as a protojson

@@ -28,6 +28,7 @@ export const IMAGE_SPECS = {
   category: { aspect: 3 / 2, outputWidth: 900, outputHeight: 600, label: '3:2' },
   bannerHero: { aspect: 5 / 4, outputWidth: 1100, outputHeight: 880, label: '5:4' },
   bannerPromo: { aspect: 5 / 2, outputWidth: 1250, outputHeight: 500, label: '5:2' },
+  city: { aspect: 3 / 2, outputWidth: 900, outputHeight: 600, label: '3:2' },
 } satisfies Record<string, ImageSpec>;
 
 /**
@@ -42,7 +43,7 @@ export function ImageUpload({
   initialPreview,
   onUploaded,
 }: {
-  purpose: 'category' | 'banner';
+  purpose: 'category' | 'banner' | 'city';
   /** Crop aspect + output size; defaults to the category spec. */
   spec?: ImageSpec;
   label?: string;
