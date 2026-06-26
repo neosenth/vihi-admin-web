@@ -390,6 +390,38 @@ export type ServicePackage = {
   active?: boolean;
 };
 
+/**
+ * A subcategory bundled inside a combo CatalogItem (booking.v1.CatalogComboMember).
+ */
+export type CatalogComboMember = {
+  memberSubcategoryId: string;
+  sortOrder?: number;
+};
+
+/**
+ * An admin-curated standardized offering under a subcategory (booking.v1.CatalogItem)
+ * — a package-type (kind="service") or a combo (kind="combo"). Money fields arrive
+ * as protojson int64 strings; durations/sort as numbers. `imageUrl` is a /cdn proxy
+ * path on read.
+ */
+export type CatalogItem = {
+  id?: string;
+  subcategoryId?: string;
+  kind?: string; // "service" | "combo"
+  name?: string;
+  description?: string;
+  defaultDurationMinutes?: number;
+  suggestedPriceMinor?: Int64;
+  minPriceMinor?: Int64;
+  maxPriceMinor?: Int64;
+  compareAtMinor?: Int64;
+  perks?: string[];
+  imageUrl?: string;
+  sortOrder?: number;
+  active?: boolean;
+  members?: CatalogComboMember[];
+};
+
 // ---- metrics ----------------------------------------------------------------
 
 export type PlatformOverview = {

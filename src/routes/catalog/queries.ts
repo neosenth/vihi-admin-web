@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { rpc, uploadMultipart, type PageInfo } from '@/lib/rpc';
-import type { AdminHomeBanner, AdminServiceCategory, MutationReason } from '@/lib/types';
+import type { AdminHomeBanner, AdminServiceCategory, CatalogItem, MutationReason } from '@/lib/types';
 
 const SVC = '/admin.v1.AdminCatalogService';
 
@@ -61,6 +61,42 @@ export function useCategoryActions() {
     mutationFn: (v: { categoryId: string; reason: string }) =>
       rpc<{ category: AdminServiceCategory }>(`${SVC}/DeactivateCategory`, {
         categoryId: v.categoryId,
+        reason: mkReason(v.reason),
+      }),
+    onSuccess: invalidate,
+  });
+
+  return { upsert, deactivate };
+}
+
+// ---- Standardized catalog items (package-types + combos) -------------------
+
+export function useCatalogItems(subcategoryId?: string) {
+  return useQuery({
+    enabled: !!subcategoryId,
+    queryKey: ['catalogItems', subcategoryId],
+    queryFn: () =>
+      rpc<{ items?: CatalogItem[] }>(`${SVC}/ListCatalogItems`, { subcategoryId }),
+  });
+}
+
+export function useCatalogItemActions(subcategoryId?: string) {
+  const qc = useQueryClient();
+  const invalidate = () => qc.invalidateQueries({ queryKey: ['catalogItems', subcategoryId] });
+
+  const upsert = useMutation({
+    mutationFn: (v: { item: CatalogItem; reason: string }) =>
+      rpc<{ item: CatalogItem }>(`${SVC}/UpsertCatalogItem`, {
+        item: v.item,
+        reason: mkReason(v.reason),
+      }),
+    onSuccess: invalidate,
+  });
+
+  const deactivate = useMutation({
+    mutationFn: (v: { id: string; reason: string }) =>
+      rpc<{ item: CatalogItem }>(`${SVC}/DeactivateCatalogItem`, {
+        id: v.id,
         reason: mkReason(v.reason),
       }),
     onSuccess: invalidate,

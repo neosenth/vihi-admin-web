@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { CornerDownRight, FolderTree, ImageOff, Pencil, Plus, PowerOff, RefreshCw } from 'lucide-react';
+import { CornerDownRight, FolderTree, ImageOff, LayoutGrid, Pencil, Plus, PowerOff, RefreshCw } from 'lucide-react';
 import { useCategoryActions, useServiceCategories, type CategoryInput } from './queries';
 import { CategoryDialog } from './category-dialog';
+import { CatalogItemsDialog } from './catalog-items-dialog';
 import { PreviewableImage } from './image-preview';
 import type { AdminServiceCategory } from '@/lib/types';
 import { useAuth } from '@/lib/auth';
@@ -46,6 +47,9 @@ export function CatalogPage() {
 
   const [editing, setEditing] = React.useState<AdminServiceCategory | null | undefined>(undefined);
   const [deactivating, setDeactivating] = React.useState<AdminServiceCategory | null>(null);
+  // The subcategory whose standardized catalog items are being managed.
+  const [managingItems, setManagingItems] = React.useState<AdminServiceCategory | null>(null);
+  const subcategories = React.useMemo(() => categories.filter((c) => c.parentId), [categories]);
 
   // undefined = closed; null = create; object = edit.
   const dialogOpen = editing !== undefined;
@@ -105,7 +109,14 @@ export function CatalogPage() {
                   <ul className="divide-y border-t bg-muted/20">
                     {node.children.map((child) => (
                       <li key={child.categoryId}>
-                        <CategoryRow category={child} nested manage={manage} onEdit={setEditing} onDeactivate={setDeactivating} />
+                        <CategoryRow
+                          category={child}
+                          nested
+                          manage={manage}
+                          onEdit={setEditing}
+                          onDeactivate={setDeactivating}
+                          onManageItems={setManagingItems}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -125,6 +136,13 @@ export function CatalogPage() {
           onSubmit={handleSubmit}
         />
       )}
+
+      <CatalogItemsDialog
+        open={managingItems !== null}
+        onOpenChange={(o) => !o && setManagingItems(null)}
+        subcategory={managingItems}
+        allSubcategories={subcategories}
+      />
 
       <ConfirmDialog
         open={deactivating !== null}
@@ -150,12 +168,15 @@ function CategoryRow({
   manage,
   onEdit,
   onDeactivate,
+  onManageItems,
 }: {
   category: AdminServiceCategory;
   nested?: boolean;
   manage: boolean;
   onEdit: (c: AdminServiceCategory) => void;
   onDeactivate: (c: AdminServiceCategory) => void;
+  /** Present on subcategory rows: open the standardized catalog-items manager. */
+  onManageItems?: (c: AdminServiceCategory) => void;
 }) {
   return (
     <div className="flex items-center gap-3 px-4 py-3">
@@ -185,6 +206,12 @@ function CategoryRow({
       </div>
       {manage && (
         <div className="flex shrink-0 items-center gap-1">
+          {nested && onManageItems && (
+            <Button variant="ghost" size="icon-sm" onClick={() => onManageItems(category)} title="Manage catalog items">
+              <LayoutGrid />
+              <span className="sr-only">Manage catalog items</span>
+            </Button>
+          )}
           <Button variant="ghost" size="icon-sm" onClick={() => onEdit(category)} title="Edit">
             <Pencil />
             <span className="sr-only">Edit</span>
