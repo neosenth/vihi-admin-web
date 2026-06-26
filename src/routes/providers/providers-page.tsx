@@ -170,7 +170,14 @@ export function ProvidersPage() {
 
       <Sheet open={!!selected} onOpenChange={(o) => !o && set({ selected: '' })}>
         <SheetContent>
-          {selected && <ProviderDetail userId={selected} fallback={selectedProvider} categoryName={categoryName} />}
+          {selected && (
+            <ProviderDetail
+              userId={selected}
+              fallback={selectedProvider}
+              categoryName={categoryName}
+              categories={catData?.categories ?? []}
+            />
+          )}
         </SheetContent>
       </Sheet>
     </div>

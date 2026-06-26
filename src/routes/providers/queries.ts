@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagination, rpc, type PageInfo } from '@/lib/rpc';
-import type { AdminProviderSummary, MutationReason } from '@/lib/types';
+import type { AdminProviderSummary, MutationReason, ServicePackage } from '@/lib/types';
 
 const SVC = '/admin.v1.AdminCatalogService';
 
@@ -61,4 +61,44 @@ export function useProviderActions(userId?: string) {
   });
 
   return { moderate, setAcceptingBookings };
+}
+
+// ---- provider catalogue (service packages) ----------------------------------
+
+export function useProviderPackages(userId?: string) {
+  return useQuery({
+    enabled: !!userId,
+    queryKey: ['provider-packages', userId],
+    queryFn: () =>
+      rpc<{ packages?: ServicePackage[] }>(`${SVC}/ListProviderPackages`, { userId }),
+  });
+}
+
+export function useProviderPackageActions(userId?: string) {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    if (userId) qc.invalidateQueries({ queryKey: ['provider-packages', userId] });
+  };
+
+  const upsert = useMutation({
+    mutationFn: (v: { servicePackage: ServicePackage; reason: string }) =>
+      rpc<{ servicePackage: ServicePackage }>(`${SVC}/UpsertProviderPackage`, {
+        userId,
+        servicePackage: v.servicePackage,
+        reason: mkReason(v.reason, 'provider_catalogue'),
+      }),
+    onSuccess: invalidate,
+  });
+
+  const remove = useMutation({
+    mutationFn: (v: { packageId: string; reason: string }) =>
+      rpc<Record<string, never>>(`${SVC}/DeleteProviderPackage`, {
+        userId,
+        packageId: v.packageId,
+        reason: mkReason(v.reason, 'provider_catalogue'),
+      }),
+    onSuccess: invalidate,
+  });
+
+  return { upsert, remove };
 }

@@ -371,6 +371,25 @@ export type AdminProviderSummary = {
   statusReason?: string;
 };
 
+/**
+ * A provider's service package (user.v1.ServicePackage), the priced offering a
+ * provider lists under a subcategory. `priceMinor` / `durationMinutes` arrive as
+ * protojson numbers; admins can add/edit/deactivate these on the provider's behalf.
+ */
+export type ServicePackage = {
+  id?: string;
+  providerId?: string;
+  categoryId?: string;
+  subcategoryId?: string;
+  title?: string;
+  description?: string;
+  priceMinor?: Int64;
+  currency?: string;
+  durationMinutes?: number;
+  perks?: string[];
+  active?: boolean;
+};
+
 // ---- metrics ----------------------------------------------------------------
 
 export type PlatformOverview = {

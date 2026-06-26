@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { CheckCircle2, PauseCircle, PlayCircle, RotateCcw, Star, UserX } from 'lucide-react';
 import { useProviderActions, useProviderDetail, type ModerateAction } from './queries';
+import { ProviderCatalogue } from './provider-catalogue';
 import { useAuth } from '@/lib/auth';
 import { formatNumber, initials, shortId, toNum } from '@/lib/format';
-import type { AdminProviderSummary } from '@/lib/types';
+import type { AdminProviderSummary, AdminServiceCategory } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,11 +34,14 @@ export function ProviderDetail({
   userId,
   fallback,
   categoryName,
+  categories,
 }: {
   userId: string;
   /** Row data shown immediately while the detail RPC loads. */
   fallback?: AdminProviderSummary;
   categoryName: (id: string) => string;
+  /** Full category list (for the catalogue editor's subcategory picker). */
+  categories: AdminServiceCategory[];
 }) {
   const { can } = useAuth();
   const { data, isLoading } = useProviderDetail(userId);
@@ -153,6 +157,8 @@ export function ProviderDetail({
             <p className="text-sm text-muted-foreground">No categories assigned.</p>
           )}
         </DetailSection>
+
+        <ProviderCatalogue userId={provider.userId} categories={categories} categoryName={categoryName} />
       </SheetBody>
 
       <SheetFooter className="flex-wrap">
