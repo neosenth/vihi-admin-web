@@ -348,16 +348,27 @@ export type AdminHomeBanner = {
  * are free-form enum strings; `completedBookingsCount` arrives as a protojson
  * int64 string.
  */
+export type ProviderServiceArea = {
+  city?: string;
+  centerLat?: number;
+  centerLng?: number;
+  radiusKm?: number;
+};
+
 export type AdminProviderSummary = {
   userId: string;
   displayName?: string;
   avatarUrl?: string;
   headline?: string;
   categoryIds?: string[];
-  providerStatus?: string;
+  providerStatus?: string; // none | onboarding | pending | live | suspended
   payoutAccountStatus?: string;
   avgRating?: number;
   completedBookingsCount?: Int64;
+  serviceArea?: ProviderServiceArea;
+  bioLong?: string;
+  acceptingBookings?: boolean;
+  statusReason?: string;
 };
 
 // ---- metrics ----------------------------------------------------------------

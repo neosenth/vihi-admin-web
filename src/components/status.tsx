@@ -93,8 +93,9 @@ export function disputeTone(status?: string): BadgeTone {
 /** Tone for a provider profile moderation status (free-form enum strings). */
 export function providerTone(status?: string): BadgeTone {
   const s = (status || '').toUpperCase();
-  if (s.includes('APPROVED') || s.includes('ACTIVE') || s.includes('VERIFIED')) return 'success';
+  if (s.includes('LIVE') || s.includes('APPROVED') || s.includes('ACTIVE') || s.includes('VERIFIED')) return 'success';
   if (s.includes('PENDING') || s.includes('REVIEW') || s.includes('SUBMITTED')) return 'warning';
+  if (s.includes('ONBOARDING')) return 'info';
   if (s.includes('SUSPENDED') || s.includes('REJECTED') || s.includes('BANNED') || s.includes('DISABLED')) return 'destructive';
   return 'muted';
 }
@@ -112,8 +113,13 @@ export function ProviderStatusBadge({ status }: { status?: string }) {
   return <Badge tone={providerTone(status)} dot>{cleanEnum(status)}</Badge>;
 }
 
+/** Self-labeling payout-account badge (the raw "none"/"active" string was a
+ * mystery state in the provider panel; this is a best-effort hint derived from
+ * payout_ready — the authoritative status lives in payment-service). */
 export function PayoutAccountBadge({ status }: { status?: string }) {
-  return <Badge tone={payoutAccountTone(status)} dot>{cleanEnum(status)}</Badge>;
+  const s = (status || '').toLowerCase();
+  const label = s === '' || s === 'none' ? 'Payout: not set up' : s === 'active' ? 'Payout: ready' : `Payout: ${cleanEnum(status)}`;
+  return <Badge tone={payoutAccountTone(status)} dot>{label}</Badge>;
 }
 
 export function PaymentStatusBadge({ status }: { status?: string }) {

@@ -50,5 +50,15 @@ export function useProviderActions(userId?: string) {
     onSuccess: invalidate,
   });
 
-  return { moderate };
+  const setAcceptingBookings = useMutation({
+    mutationFn: (v: { userId: string; acceptingBookings: boolean; reason: string }) =>
+      rpc<{ provider: AdminProviderSummary }>(`${SVC}/SetProviderAcceptingBookings`, {
+        userId: v.userId,
+        acceptingBookings: v.acceptingBookings,
+        reason: mkReason(v.reason, 'provider_availability'),
+      }),
+    onSuccess: invalidate,
+  });
+
+  return { moderate, setAcceptingBookings };
 }

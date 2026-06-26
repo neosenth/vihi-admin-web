@@ -22,21 +22,31 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 
 const PAGE_SIZE = 25;
 
+// Filter values match the user-service lifecycle states 1:1 (see
+// staffStatusFilterToDB). The console defaults to the actionable "pending"
+// review queue; pick "All" to see live/onboarding/suspended too.
 const STATUS_OPTIONS: [string, string][] = [
+  ['pending', 'Pending review'],
+  ['live', 'Live'],
+  ['onboarding', 'Onboarding'],
+  ['suspended', 'Suspended'],
   ['all', 'All statuses'],
-  ['PENDING', 'Pending review'],
-  ['APPROVED', 'Approved'],
-  ['SUSPENDED', 'Suspended'],
 ];
 
 export function ProvidersPage() {
   const { get, getNum, set } = useUrlState();
   const query = get('q');
-  const status = get('status');
+  // Default landing = the pending-review queue (the moderation work to do).
+  const status = get('status') || 'pending';
   const selected = get('selected');
   const page = getNum('page', 1);
 
-  const { data, isLoading, isFetching, refetch } = useProviders({ query, status, page, pageSize: PAGE_SIZE });
+  const { data, isLoading, isFetching, refetch } = useProviders({
+    query,
+    status: status === 'all' ? '' : status,
+    page,
+    pageSize: PAGE_SIZE,
+  });
   const providers = data?.providers ?? [];
   const total = totalItems(data?.pagination, providers.length);
 
@@ -134,7 +144,7 @@ export function ProvidersPage() {
 
       <div className="flex flex-wrap items-center gap-2">
         <SearchInput value={query} onChange={(v) => set({ q: v, page: 1 })} placeholder="Search name, headline, ID" />
-        <Select value={status || 'all'} onValueChange={(v) => set({ status: v === 'all' ? '' : v, page: 1 })}>
+        <Select value={status} onValueChange={(v) => set({ status: v, page: 1 })}>
           <SelectTrigger className="w-48">
             <SelectValue />
           </SelectTrigger>

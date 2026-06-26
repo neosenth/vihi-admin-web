@@ -1,6 +1,5 @@
 import * as React from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, RotateCcw, Star, UserX } from 'lucide-react';
+import { CheckCircle2, PauseCircle, PlayCircle, RotateCcw, Star, UserX } from 'lucide-react';
 import { useProviderActions, useProviderDetail, type ModerateAction } from './queries';
 import { useAuth } from '@/lib/auth';
 import { formatNumber, initials, shortId, toNum } from '@/lib/format';
@@ -21,6 +20,15 @@ const ACTION_LABELS: Record<ModerateAction, string> = {
   reinstate: 'Reinstate',
 };
 
+function serviceAreaText(p: AdminProviderSummary): string {
+  const a = p.serviceArea;
+  if (!a || (!a.city && !a.radiusKm)) return '—';
+  const parts: string[] = [];
+  if (a.city) parts.push(a.city);
+  if (a.radiusKm) parts.push(`${a.radiusKm} km radius`);
+  return parts.join(' · ') || '—';
+}
+
 export function ProviderDetail({
   userId,
   fallback,
@@ -35,6 +43,8 @@ export function ProviderDetail({
   const { data, isLoading } = useProviderDetail(userId);
   const actions = useProviderActions(userId);
   const [action, setAction] = React.useState<ModerateAction | null>(null);
+  // null = closed; true/false = confirm setting accepting_bookings to that value.
+  const [toggleTo, setToggleTo] = React.useState<boolean | null>(null);
 
   const provider = data?.provider ?? fallback;
 
@@ -66,13 +76,22 @@ export function ProviderDetail({
   }
 
   const name = provider.displayName?.trim() || shortId(provider.userId, 12);
-  const status = (provider.providerStatus || '').toUpperCase();
-  const isSuspended = status.includes('SUSPENDED');
+  const status = (provider.providerStatus || '').toLowerCase();
+  const isSuspended = status === 'suspended';
+  const isPending = status === 'pending';
+  const isLive = status === 'live';
+  const canModerate = can('providers.moderate');
 
   async function runConfirm(reason: string) {
     if (!action || !provider) return;
     await actions.moderate.mutateAsync({ userId: provider.userId, action, reason });
     toast.success(`Provider ${action === 'approve' ? 'approved' : action === 'suspend' ? 'suspended' : 'reinstated'}`);
+  }
+
+  async function runToggle(reason: string) {
+    if (toggleTo === null || !provider) return;
+    await actions.setAcceptingBookings.mutateAsync({ userId: provider.userId, acceptingBookings: toggleTo, reason });
+    toast.success(toggleTo ? 'Provider brought online' : 'Provider taken offline');
   }
 
   return (
@@ -98,6 +117,12 @@ export function ProviderDetail({
           <div className="divide-y">
             <DetailRow label="User ID"><IdValue value={provider.userId} /></DetailRow>
             <DetailRow label="Headline">{provider.headline?.trim() || '—'}</DetailRow>
+            <DetailRow label="Service area">{serviceAreaText(provider)}</DetailRow>
+            <DetailRow label="Accepting bookings">
+              <Badge tone={provider.acceptingBookings ? 'success' : 'muted'} dot>
+                {provider.acceptingBookings ? 'Online' : 'Offline'}
+              </Badge>
+            </DetailRow>
             <DetailRow label="Rating">
               <span className="inline-flex items-center gap-1">
                 <Star className="size-3.5 text-warning" />
@@ -105,17 +130,19 @@ export function ProviderDetail({
               </span>
             </DetailRow>
             <DetailRow label="Completed bookings">{formatNumber(provider.completedBookingsCount)}</DetailRow>
+            {provider.statusReason?.trim() && (
+              <DetailRow label="Moderation note">{provider.statusReason}</DetailRow>
+            )}
           </div>
         </DetailSection>
 
-        <DetailSection
-          title="Categories"
-          actions={
-            <Button asChild variant="link" size="sm" className="h-auto p-0">
-              <Link to="/catalog">Manage catalog →</Link>
-            </Button>
-          }
-        >
+        {provider.bioLong?.trim() && (
+          <DetailSection title="Bio">
+            <p className="whitespace-pre-wrap text-sm text-muted-foreground">{provider.bioLong}</p>
+          </DetailSection>
+        )}
+
+        <DetailSection title="Categories">
           {provider.categoryIds && provider.categoryIds.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {provider.categoryIds.map((id) => (
@@ -129,21 +156,36 @@ export function ProviderDetail({
       </SheetBody>
 
       <SheetFooter className="flex-wrap">
-        {can('providers.moderate') && (
+        {canModerate && (
           <>
-            {isSuspended ? (
+            {isSuspended && (
               <Button variant="outline" size="sm" onClick={() => setAction('reinstate')}>
                 <RotateCcw /> Reinstate
               </Button>
-            ) : (
-              <>
-                <Button variant="outline" size="sm" onClick={() => setAction('approve')}>
-                  <CheckCircle2 /> Approve
+            )}
+            {isPending && (
+              <Button variant="outline" size="sm" onClick={() => setAction('approve')}>
+                <CheckCircle2 /> Approve
+              </Button>
+            )}
+            {/* Take a LIVE provider on/offline without suspending. */}
+            {isLive &&
+              (provider.acceptingBookings ? (
+                <Button variant="outline" size="sm" onClick={() => setToggleTo(false)}>
+                  <PauseCircle /> Take offline
                 </Button>
-                <Button variant="destructive" size="sm" onClick={() => setAction('suspend')}>
-                  <UserX /> Suspend
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => setToggleTo(true)}>
+                  <PlayCircle /> Bring online
                 </Button>
-              </>
+              ))}
+            {(isPending || isLive) && (
+              <Button variant="destructive" size="sm" onClick={() => setAction('suspend')}>
+                <UserX /> Suspend
+              </Button>
+            )}
+            {!isSuspended && !isPending && !isLive && (
+              <p className="text-xs text-muted-foreground">Provider hasn’t submitted for review yet.</p>
             )}
           </>
         )}
@@ -155,17 +197,31 @@ export function ProviderDetail({
         title={action ? `${ACTION_LABELS[action]} provider` : ''}
         description={
           action === 'approve'
-            ? `Approve ${name}? Their profile becomes visible in the catalog.`
+            ? `Approve ${name}? Their profile goes live and becomes bookable in the catalog.`
             : action === 'suspend'
               ? `Suspend ${name}? They will be hidden and cannot take new bookings.`
               : action === 'reinstate'
-                ? `Reinstate ${name}? Their profile becomes active again.`
+                ? `Reinstate ${name}? Their profile becomes live again.`
                 : ''
         }
         confirmLabel={action ? ACTION_LABELS[action] : 'Confirm'}
         destructive={action === 'suspend'}
         requireReason
         onConfirm={runConfirm}
+      />
+
+      <ConfirmDialog
+        open={toggleTo !== null}
+        onOpenChange={(o) => !o && setToggleTo(null)}
+        title={toggleTo ? 'Bring provider online' : 'Take provider offline'}
+        description={
+          toggleTo
+            ? `Bring ${name} online? They will appear in discovery and can take bookings.`
+            : `Take ${name} offline? They stay live but won’t appear in discovery until brought back online.`
+        }
+        confirmLabel={toggleTo ? 'Bring online' : 'Take offline'}
+        requireReason
+        onConfirm={runToggle}
       />
     </>
   );
