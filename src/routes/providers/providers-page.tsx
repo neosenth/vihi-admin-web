@@ -26,18 +26,19 @@ const PAGE_SIZE = 25;
 // staffStatusFilterToDB). The console defaults to the actionable "pending"
 // review queue; pick "All" to see live/onboarding/suspended too.
 const STATUS_OPTIONS: [string, string][] = [
+  ['all', 'All statuses'],
   ['pending', 'Pending review'],
   ['live', 'Live'],
   ['onboarding', 'Onboarding'],
   ['suspended', 'Suspended'],
-  ['all', 'All statuses'],
 ];
 
 export function ProvidersPage() {
   const { get, getNum, set } = useUrlState();
   const query = get('q');
-  // Default landing = the pending-review queue (the moderation work to do).
-  const status = get('status') || 'pending';
+  // Default landing = all providers (most discoverable); the Pending-review
+  // filter is one click away for the moderation queue.
+  const status = get('status') || 'all';
   const selected = get('selected');
   const page = getNum('page', 1);
 
