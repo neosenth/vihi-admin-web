@@ -452,6 +452,20 @@ export type PlatformOverview = {
   pendingVerificationAttempts?: Int64;
 };
 
+export type GuestFunnelStage = {
+  eventName: string;
+  eventCount?: Int64;
+  uniqueDevices?: Int64;
+};
+
+export type GuestFunnel = {
+  stages?: GuestFunnelStage[];
+  totalDevices?: Int64;
+  convertedDevices?: Int64;
+  windowFromUnix?: Int64;
+  windowToUnix?: Int64;
+};
+
 // ---- app update -------------------------------------------------------------
 
 export type AppUpdatePolicy = {

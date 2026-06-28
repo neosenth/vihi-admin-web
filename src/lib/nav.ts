@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { BadgeCheck, BarChart3, CreditCard, FileVideo, Gavel, Images, LayoutGrid, MapPin, Smartphone, Sparkles, UserCog, Users } from 'lucide-react';
+import { BadgeCheck, BarChart3, CreditCard, FileVideo, Filter, Gavel, Images, LayoutGrid, MapPin, Smartphone, Sparkles, UserCog, Users } from 'lucide-react';
 import type { Action } from './auth';
 
 export type NavItem = {
@@ -11,6 +11,7 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   { to: '/overview', label: 'Overview', icon: BarChart3, action: 'metrics.view' },
+  { to: '/guest-funnel', label: 'Guest funnel', icon: Filter, action: 'metrics.view' },
   { to: '/users', label: 'Users', icon: Users, action: 'users.view' },
   { to: '/content', label: 'Content', icon: FileVideo, action: 'content.view' },
   { to: '/payments', label: 'Payments', icon: CreditCard, action: 'payments.view' },

@@ -12,6 +12,7 @@ import type { Action } from '@/lib/auth';
 // Lazy-load each page so heavy deps (Recharts, hls.js) only load with their route.
 // lazyWithReload auto-recovers when a stale tab requests a chunk a new deploy replaced.
 const OverviewPage = lazyWithReload('overview', () => import('@/routes/overview/overview-page').then((m) => ({ default: m.OverviewPage })));
+const GuestFunnelPage = lazyWithReload('guest-funnel', () => import('@/routes/guest-funnel/guest-funnel-page').then((m) => ({ default: m.GuestFunnelPage })));
 const UsersPage = lazyWithReload('users', () => import('@/routes/users/users-page').then((m) => ({ default: m.UsersPage })));
 const ContentPage = lazyWithReload('content', () => import('@/routes/content/content-page').then((m) => ({ default: m.ContentPage })));
 const PaymentsPage = lazyWithReload('payments', () => import('@/routes/payments/payments-page').then((m) => ({ default: m.PaymentsPage })));
@@ -48,6 +49,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/overview" replace /> },
       { path: 'overview', element: page('metrics.view', <OverviewPage />) },
+      { path: 'guest-funnel', element: page('metrics.view', <GuestFunnelPage />) },
       { path: 'users', element: page('users.view', <UsersPage />) },
       { path: 'content', element: page('content.view', <ContentPage />) },
       { path: 'payments', element: page('payments.view', <PaymentsPage />) },
