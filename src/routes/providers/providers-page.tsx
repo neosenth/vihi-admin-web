@@ -30,6 +30,8 @@ const STATUS_OPTIONS: [string, string][] = [
   ['pending', 'Pending review'],
   ['live', 'Live'],
   ['onboarding', 'Onboarding'],
+  ['rejected', 'Rejected'],
+  ['blocked', 'Blocked'],
   ['suspended', 'Suspended'],
 ];
 

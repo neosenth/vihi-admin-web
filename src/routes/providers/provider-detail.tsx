@@ -1,7 +1,19 @@
 import * as React from 'react';
-import { CheckCircle2, PauseCircle, PlayCircle, RotateCcw, Star, UserX } from 'lucide-react';
+import {
+  Ban,
+  CheckCircle2,
+  PauseCircle,
+  PlayCircle,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Star,
+  UserX,
+  XCircle,
+} from 'lucide-react';
 import { useProviderActions, useProviderDetail, type ModerateAction } from './queries';
 import { ProviderCatalogue } from './provider-catalogue';
+import { AttemptEvidenceSheet } from '@/routes/verification/attempt-evidence-sheet';
 import { useAuth } from '@/lib/auth';
 import { formatNumber, initials, shortId, toNum } from '@/lib/format';
 import type { AdminProviderSummary, AdminServiceCategory } from '@/lib/types';
@@ -17,8 +29,20 @@ import { toast } from '@/components/ui/sonner';
 
 const ACTION_LABELS: Record<ModerateAction, string> = {
   approve: 'Approve',
+  reject: 'Reject',
+  block: 'Reject & block',
+  unblock: 'Unblock',
   suspend: 'Suspend',
   reinstate: 'Reinstate',
+};
+
+const ACTION_TOASTS: Record<ModerateAction, string> = {
+  approve: 'Provider approved',
+  reject: 'Application rejected',
+  block: 'Applicant blocked',
+  unblock: 'Applicant unblocked',
+  suspend: 'Provider suspended',
+  reinstate: 'Provider reinstated',
 };
 
 function serviceAreaText(p: AdminProviderSummary): string {
@@ -49,8 +73,11 @@ export function ProviderDetail({
   const [action, setAction] = React.useState<ModerateAction | null>(null);
   // null = closed; true/false = confirm setting accepting_bookings to that value.
   const [toggleTo, setToggleTo] = React.useState<boolean | null>(null);
+  // Attempt id whose selfie/Aadhaar evidence is open in the viewer; null = closed.
+  const [evidenceAttemptId, setEvidenceAttemptId] = React.useState<string | null>(null);
 
   const provider = data?.provider ?? fallback;
+  const verification = data?.verification;
 
   if (isLoading && !provider) {
     return (
@@ -84,12 +111,14 @@ export function ProviderDetail({
   const isSuspended = status === 'suspended';
   const isPending = status === 'pending';
   const isLive = status === 'live';
+  const isRejected = status === 'rejected';
+  const isBlocked = status === 'blocked';
   const canModerate = can('providers.moderate');
 
   async function runConfirm(reason: string) {
     if (!action || !provider) return;
     await actions.moderate.mutateAsync({ userId: provider.userId, action, reason });
-    toast.success(`Provider ${action === 'approve' ? 'approved' : action === 'suspend' ? 'suspended' : 'reinstated'}`);
+    toast.success(ACTION_TOASTS[action]);
   }
 
   async function runToggle(reason: string) {
@@ -145,6 +174,27 @@ export function ProviderDetail({
           </div>
         </DetailSection>
 
+        <DetailSection title="Identity verification">
+          {verification?.available === false ? (
+            <p className="text-sm text-muted-foreground">Verification status unavailable right now.</p>
+          ) : (
+            <div className="divide-y">
+              <VerificationRow
+                label="Selfie liveness"
+                verified={verification?.selfieVerified}
+                attemptId={verification?.selfieAttemptId}
+                onView={setEvidenceAttemptId}
+              />
+              <VerificationRow
+                label="Aadhaar (Digio)"
+                verified={verification?.governmentIdVerified}
+                attemptId={verification?.governmentIdAttemptId}
+                onView={setEvidenceAttemptId}
+              />
+            </div>
+          )}
+        </DetailSection>
+
         {provider.bioLong?.trim() && (
           <DetailSection title="Bio">
             <p className="whitespace-pre-wrap text-sm text-muted-foreground">{provider.bioLong}</p>
@@ -175,8 +225,28 @@ export function ProviderDetail({
               </Button>
             )}
             {isPending && (
-              <Button variant="outline" size="sm" onClick={() => setAction('approve')}>
-                <CheckCircle2 /> Approve
+              <>
+                <Button variant="outline" size="sm" onClick={() => setAction('approve')}>
+                  <CheckCircle2 /> Approve
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setAction('reject')}>
+                  <XCircle /> Reject
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => setAction('block')}>
+                  <Ban /> Reject &amp; block
+                </Button>
+              </>
+            )}
+            {/* A rejected applicant can resubmit on their own; offer a hard block. */}
+            {isRejected && (
+              <Button variant="destructive" size="sm" onClick={() => setAction('block')}>
+                <Ban /> Block from re-applying
+              </Button>
+            )}
+            {/* A blocked applicant can be unblocked (→ rejected, may resubmit). */}
+            {isBlocked && (
+              <Button variant="outline" size="sm" onClick={() => setAction('unblock')}>
+                <RotateCcw /> Unblock
               </Button>
             )}
             {/* Take a LIVE provider on/offline without suspending. */}
@@ -195,7 +265,7 @@ export function ProviderDetail({
                 <UserX /> Suspend
               </Button>
             )}
-            {!isSuspended && !isPending && !isLive && (
+            {!isSuspended && !isPending && !isLive && !isRejected && !isBlocked && (
               <p className="text-xs text-muted-foreground">Provider hasn’t submitted for review yet.</p>
             )}
           </>
@@ -209,16 +279,27 @@ export function ProviderDetail({
         description={
           action === 'approve'
             ? `Approve ${name}? Their profile goes live and becomes bookable in the catalog.`
-            : action === 'suspend'
-              ? `Suspend ${name}? They will be hidden and cannot take new bookings.`
-              : action === 'reinstate'
-                ? `Reinstate ${name}? Their profile becomes live again.`
-                : ''
+            : action === 'reject'
+              ? `Reject ${name}'s application? They can fix the issues and resubmit. The reason is shown to them.`
+              : action === 'block'
+                ? `Reject and BLOCK ${name}? They will not be able to resubmit until an admin unblocks them.`
+                : action === 'unblock'
+                  ? `Unblock ${name}? They will be able to edit and resubmit their application.`
+                  : action === 'suspend'
+                    ? `Suspend ${name}? They will be hidden and cannot take new bookings.`
+                    : action === 'reinstate'
+                      ? `Reinstate ${name}? Their profile becomes live again.`
+                      : ''
         }
         confirmLabel={action ? ACTION_LABELS[action] : 'Confirm'}
-        destructive={action === 'suspend'}
-        requireReason
+        destructive={action === 'suspend' || action === 'reject' || action === 'block'}
+        requireReason={action !== 'unblock'}
         onConfirm={runConfirm}
+      />
+
+      <AttemptEvidenceSheet
+        attemptId={evidenceAttemptId}
+        onOpenChange={(o) => !o && setEvidenceAttemptId(null)}
       />
 
       <ConfirmDialog
@@ -235,5 +316,38 @@ export function ProviderDetail({
         onConfirm={runToggle}
       />
     </>
+  );
+}
+
+function VerificationRow({
+  label,
+  verified,
+  attemptId,
+  onView,
+}: {
+  label: string;
+  verified?: boolean;
+  attemptId?: string;
+  onView: (attemptId: string) => void;
+}) {
+  return (
+    <DetailRow label={label}>
+      <span className="inline-flex items-center gap-2">
+        {verified ? (
+          <Badge tone="success" dot>
+            <ShieldCheck className="size-3.5" /> Verified
+          </Badge>
+        ) : (
+          <Badge tone="muted" dot>
+            <ShieldAlert className="size-3.5" /> Not verified
+          </Badge>
+        )}
+        {attemptId && (
+          <Button variant="ghost" size="sm" onClick={() => onView(attemptId)}>
+            View evidence
+          </Button>
+        )}
+      </span>
+    </DetailRow>
   );
 }

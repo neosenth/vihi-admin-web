@@ -1,6 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pagination, rpc, type PageInfo } from '@/lib/rpc';
-import type { AdminProviderSummary, MutationReason, ServicePackage } from '@/lib/types';
+import type {
+  AdminProviderSummary,
+  MutationReason,
+  ProviderVerificationSummary,
+  ServicePackage,
+} from '@/lib/types';
 
 const SVC = '/admin.v1.AdminCatalogService';
 
@@ -10,7 +15,7 @@ function mkReason(reason: string, code = 'provider_moderation'): MutationReason 
 
 export type ProviderListParams = { query: string; status: string; page: number; pageSize: number };
 
-export type ModerateAction = 'approve' | 'suspend' | 'reinstate';
+export type ModerateAction = 'approve' | 'reject' | 'block' | 'unblock' | 'suspend' | 'reinstate';
 
 export function useProviders(p: ProviderListParams) {
   return useQuery({
@@ -29,7 +34,11 @@ export function useProviderDetail(userId?: string) {
   return useQuery({
     enabled: !!userId,
     queryKey: ['provider', userId],
-    queryFn: () => rpc<{ provider: AdminProviderSummary }>(`${SVC}/GetProviderDetail`, { userId }),
+    queryFn: () =>
+      rpc<{ provider: AdminProviderSummary; verification?: ProviderVerificationSummary }>(
+        `${SVC}/GetProviderDetail`,
+        { userId },
+      ),
   });
 }
 

@@ -380,7 +380,7 @@ export type AdminProviderSummary = {
   avatarUrl?: string;
   headline?: string;
   categoryIds?: string[];
-  providerStatus?: string; // none | onboarding | pending | live | suspended
+  providerStatus?: string; // none | onboarding | pending | live | suspended | rejected | blocked
   payoutAccountStatus?: string;
   avgRating?: number;
   totalReviews?: number;
@@ -389,6 +389,18 @@ export type AdminProviderSummary = {
   bioLong?: string;
   acceptingBookings?: boolean;
   statusReason?: string;
+  rejectionCount?: number;
+};
+
+/** Applicant identity-verification state for the provider-review console
+ * (admin.v1.ProviderVerificationSummary). attemptIds open the evidence viewer. */
+export type ProviderVerificationSummary = {
+  selfieVerified?: boolean;
+  governmentIdVerified?: boolean;
+  selfieAttemptId?: string;
+  governmentIdAttemptId?: string;
+  badgeState?: string;
+  available?: boolean;
 };
 
 /**

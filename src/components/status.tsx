@@ -96,7 +96,14 @@ export function providerTone(status?: string): BadgeTone {
   if (s.includes('LIVE') || s.includes('APPROVED') || s.includes('ACTIVE') || s.includes('VERIFIED')) return 'success';
   if (s.includes('PENDING') || s.includes('REVIEW') || s.includes('SUBMITTED')) return 'warning';
   if (s.includes('ONBOARDING')) return 'info';
-  if (s.includes('SUSPENDED') || s.includes('REJECTED') || s.includes('BANNED') || s.includes('DISABLED')) return 'destructive';
+  if (
+    s.includes('SUSPENDED') ||
+    s.includes('REJECTED') ||
+    s.includes('BLOCKED') ||
+    s.includes('BANNED') ||
+    s.includes('DISABLED')
+  )
+    return 'destructive';
   return 'muted';
 }
 
