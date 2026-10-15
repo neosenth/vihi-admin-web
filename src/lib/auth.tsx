@@ -37,6 +37,7 @@ export type Action =
   | 'users.ban'
   | 'users.revokeSessions'
   | 'users.revealContact'
+  | 'users.manageImportClaim'
   | 'content.view'
   | 'content.moderate'
   | 'payments.view'
@@ -61,6 +62,7 @@ const CAN: Record<Action, AdminRole[]> = {
   'users.ban': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
   'users.revokeSessions': [R.OWNER, R.SUPER, R.ADMIN, R.SUP],
   'users.revealContact': [R.OWNER, R.SUPER, R.SUP],
+  'users.manageImportClaim': [R.OWNER, R.SUPER, R.ADMIN],
   'content.view': [R.OWNER, R.SUPER, R.ADMIN, R.MOD, R.SUP, R.AN],
   'content.moderate': [R.OWNER, R.SUPER, R.ADMIN, R.MOD],
   // Payments / disputes / payouts (celebrations pivot). Support staff get view +

@@ -13,6 +13,7 @@ import { DetailRow, DetailSection, IdValue } from '@/components/data/detail';
 import { ConfirmDialog } from '@/components/data/confirm-dialog';
 import { UserStateBadge, VerificationStatusBadge } from '@/components/status';
 import { toast } from '@/components/ui/sonner';
+import { ImportClaimPhone } from './import-claim-phone';
 
 type ActionKind = 'ban' | 'unban' | 'revokeSessions' | 'revealContact';
 
@@ -105,6 +106,8 @@ export function UserDetail({ userId }: { userId: string }) {
             {user.isBanned && user.banReason && <DetailRow label="Ban reason">{user.banReason}</DetailRow>}
           </div>
         </DetailSection>
+
+        {can('users.manageImportClaim') && <ImportClaimPhone userId={user.id} />}
 
         <DetailSection
           title="Verification"
